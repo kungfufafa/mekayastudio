@@ -123,12 +123,22 @@ for (const url of pending) {
         new Set(projectUrls),
       )
     } else {
-      assert.equal(entity.name, $('h1').text())
+      // A title may end with the full stop the brand sets in italics.
+      assert.equal(entity.name, $('h1').text().replace(/\.$/, ''))
       assert.equal(entity.image, image)
       if (projectUrls.includes(url)) {
         assert.equal(entity['@type'], 'CreativeWork')
+        // A credit to someone else is in the text as well as in the data.
+        const maker = projects[url.split('/').at(-2)].creator
+        if (maker) {
+          assert.equal(entity.creator.name, maker)
+          assert.ok(
+            $('.sheet-body').text().includes(maker),
+            'Missing credit: ' + url,
+          )
+        } else assert.equal(entity.creator['@id'], author['@id'])
         assert.ok(
-          $('article p:not(.byline)').length >= 3,
+          $('.sheet-body > p').length >= 3,
           'Missing project detail: ' + url,
         )
         for (const source of entity.sameAs)

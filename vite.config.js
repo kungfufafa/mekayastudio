@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
+import { defineConfig, transformWithEsbuild } from 'vite'
 import { homeMetadata, staticFiles } from './scripts/site.js'
 
 export default defineConfig({
@@ -39,9 +39,21 @@ export default defineConfig({
       // Use the final, fingerprinted Vite assets in all the static pages.
       generateBundle: {
         order: 'post',
-        handler(_, bundle) {
+        async handler(_, bundle) {
+          // Static pages load the shared behaviour without the home bundle.
+          const { code } = await transformWithEsbuild(
+            readFileSync('shell.js', 'utf8'),
+            'shell.js',
+            { minify: true },
+          )
+          const shell = this.emitFile({
+            type: 'asset',
+            name: 'shell.js',
+            source: code,
+          })
           for (const [fileName, source] of staticFiles(
             bundle['index.html'].source,
+            '/' + this.getFileName(shell),
           )) {
             this.emitFile({ type: 'asset', fileName, source })
           }

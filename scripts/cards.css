@@ -184,3 +184,61 @@ figure {
   left: -35px;
   bottom: 0;
 }
+
+/* The mark, in the hero's dots, fans out from behind the artwork's top corner.
+   Its arms meet 45.2% across and halfway down the drawing; --x and --y put
+   that point on the figure. */
+figure {
+  --x: 26px;
+  --y: 58px;
+}
+figure::before,
+.project figure::after {
+  content: '';
+  position: absolute;
+  aspect-ratio: 343/376;
+  mask: url('/assets/mark.svg') center/contain no-repeat;
+}
+figure::before {
+  z-index: -1;
+  height: 440px;
+  left: var(--x);
+  top: var(--y);
+  translate: -45.2% -50%;
+  transform-origin: 45.2% 50%;
+  rotate: -68deg;
+  background:
+    radial-gradient(var(--color) 28%, transparent 32%) 0 0/11px 11px,
+    radial-gradient(#ff849c 29%, transparent 35%) 4.5px 4.5px/11px 11px;
+  opacity: 0.62;
+}
+/* A project title has no red word, so one small mark brings the red in. */
+.project figure::after {
+  width: 40px;
+  left: var(--spark-x, 290px);
+  top: var(--spark-y, -74px);
+  rotate: 14deg;
+  background: var(--color);
+}
+:is(#wecic, #krsan, #oceanmall, #wag-hub) figure {
+  --x: 60px;
+  --y: 6px;
+  --spark-x: 300px;
+  --spark-y: -82px;
+}
+.feature figure {
+  --x: 104px;
+  --y: 112px;
+}
+#beranda figure {
+  --x: 150px;
+  --y: 132px;
+}
+#merancang-aplikasi-untuk-keyboard figure {
+  --x: 160px;
+  --y: 122px;
+}
+#karya figure {
+  --x: -18px;
+  --y: 78px;
+}

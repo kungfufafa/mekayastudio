@@ -53,10 +53,11 @@ export const projects = {
     related: ['duwit-tanpa-internet', 'aplikasi-seluler-dan-desktop'],
   },
   'kepala-bantal': {
-    lead: 'Kepala Bantal adalah seri animasi AI karya Apriansyah di Instagram. Penonton memilih lagu dan mengusulkan cerita untuk video pendek berikutnya.',
+    creator: 'Rafa Filda Pratama',
+    lead: 'Kepala Bantal adalah seri animasi AI karya Rafa Filda Pratama di Instagram. Penonton memilih lagu dan mengusulkan cerita untuk video pendek berikutnya.',
     heading: 'Bagaimana sebuah lagu menjadi cerita?',
     story:
-      'Di @kepalabantal.id, penonton bisa menitipkan ide adegan bersama pilihan lagunya. Aku menerjemahkan usulan itu ke dalam suasana, gerak, dan sudut pandang untuk format vertikal Instagram Reels.',
+      'Di @kepalabantal.id, penonton bisa menitipkan ide adegan bersama pilihan lagunya. Rafa menerjemahkan usulan itu ke dalam suasana, gerak, dan sudut pandang untuk format vertikal Instagram Reels.',
     detail:
       'Lihat tiga cuplikan perjalanan di atas. Di tepi pantai, jalan terbuka lebar di bawah cahaya bulan. Saat hujan, perhatian beralih ke pengendara di depan. Di kota, pantulan lampu memenuhi jalan. Perubahan latar memberi warna berbeda pada kegiatan yang sama, yaitu berkendara malam hari.',
     alt: 'Tiga cuplikan animasi Kepala Bantal di jalan pesisir, di tengah hujan, dan di kota pada malam hari',

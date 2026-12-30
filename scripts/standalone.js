@@ -29,6 +29,12 @@ const licenses = ['GeneralSans', 'InstrumentSerif', 'IBMPlexMono']
       .trim(),
   )
   .join('\n\n')
+// One file has nowhere to import from, so the shared module moves in.
+const script = read('main.js').replace(
+  /^import [^\n]+ from '\.\/shell\.js'\n/,
+  () => read('shell.js').replace(/^export /gm, ''),
+)
+if (/^(import|export) /m.test(script)) throw Error('Unresolved module')
 const source = read('index.html')
 const page = source
   .replace(/  <link rel="preload"[^>]+>\n/g, '')
@@ -56,7 +62,7 @@ const page = source
     '</body>',
     () =>
       '<script type="module">\n' +
-      read('main.js') +
+      script +
       '</script>\n' +
       '<script type="text/plain" id="font-licenses">' +
       licenses +

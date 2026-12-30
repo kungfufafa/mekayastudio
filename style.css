@@ -256,14 +256,17 @@ em {
   z-index: -1;
   transform: rotate(-3deg);
 }
-.intro p {
+.intro p,
+.lead {
   font-size: clamp(17px, 1.38vw, 26px);
-  max-width: 29.5em;
   line-height: 1.48;
   color: #4e4d4b;
   letter-spacing: -0.016em;
-  margin: clamp(27px, 2.05vw, 42px) auto 0;
   text-wrap: balance;
+}
+.intro p {
+  max-width: 29.5em;
+  margin: clamp(27px, 2.05vw, 42px) auto 0;
 }
 .actions {
   gap: clamp(24px, 2.45vw, 50px);
@@ -865,16 +868,20 @@ em {
 .store-links {
   flex-wrap: wrap;
 }
-.store-links a {
-  border-radius: 50px;
-  padding: 0.75em 1.25em;
-  font-size: clamp(14px, 1.1vw, 17px);
-  font-weight: 500;
-  color: white;
-  background: var(--ink);
+/* The stores' badges are their makers' artwork. Both stand at one height, a
+   quarter of it apart, which is as close as their makers allow, and nothing
+   is recoloured or animated. */
+.store-links,
+.sheet-head .inquiry:has(.store) {
+  gap: clamp(10px, 0.8vw, 14px);
 }
-.store-links a:hover {
-  background: var(--action);
+.store {
+  flex: none;
+  border-radius: 8px;
+}
+.store img {
+  width: auto;
+  height: clamp(40px, 3.2vw, 56px);
 }
 .screens {
   overflow-x: auto;
@@ -1315,7 +1322,8 @@ h2 {
   padding: 8px 0;
   transition: color 0.25s;
 }
-article > .text-link {
+article > .text-link,
+.sheet-body > .text-link {
   margin-top: 2em;
 }
 .services,
@@ -2688,7 +2696,8 @@ article p {
 
 /* Inline interactive product studies */
 .lab,
-.questions {
+.questions,
+.sheet {
   display: grid;
   grid-template-columns: 37% minmax(0, 1fr);
   column-gap: 7%;
@@ -3040,7 +3049,8 @@ article p {
 }
 @media (max-width: 1050px) {
   .lab,
-  .questions {
+  .questions,
+  .sheet {
     grid-template-columns: 39% minmax(0, 1fr);
     gap: 4%;
   }
@@ -3059,7 +3069,8 @@ article p {
 }
 @media (max-width: 830px) {
   .lab,
-  .questions {
+  .questions,
+  .sheet {
     display: block;
   }
   .lab h2,
@@ -3197,7 +3208,7 @@ article p {
   gap: 0;
   margin-top: 36px;
 }
-.reading-links button {
+.reading-links > * {
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: 16px;
@@ -3209,7 +3220,7 @@ article p {
   padding-block: 20px;
   line-height: 1.28;
 }
-.reading-links button:hover {
+.reading-links > :hover {
   color: var(--action);
 }
 .reading-links span {
@@ -3809,94 +3820,237 @@ article p {
   }
 }
 
-/* Permanent, shareable versions of the gallery and reader. */
-.publication {
-  width: min(88%, 1280px);
-  margin-inline: auto;
+/* Permanent, shareable versions of the gallery and reader. They wear the home
+   page's header, type and contact panel; only the layout between is theirs. */
+.publication main {
+  padding-block: clamp(8px, 1.3vw, 24px) var(--space);
 }
-.publication header,
-.publication footer {
+/* The section a page belongs to keeps the rule a hovered link gets. */
+#nav :is(.here, [aria-current]):after {
+  transform: none;
+}
+.trail {
+  display: flex;
+  align-items: baseline;
+  gap: 0.85em;
+  color: #686864;
+  white-space: nowrap;
+  margin-bottom: clamp(26px, 3.7vw, 72px);
+}
+.trail > * {
+  flex: none;
+  padding-block: 0.75em;
+}
+/* A long title gives way before the path back does. */
+.trail [aria-current] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trail a {
+  color: var(--ink);
+}
+.trail a:hover,
+.byline a:hover {
+  color: var(--color);
+}
+/* Page titles are set like the section headings beside a column of content. */
+.publication h1 {
+  font-size: clamp(44px, 5.42vw, 98px);
+  line-height: 1.04;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.lead {
+  max-width: 27em;
+  margin-top: clamp(14px, 1.35vw, 26px);
+}
+.kicker {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1em;
-  padding-block: clamp(20px, 3.2vw, 44px);
-  border-bottom: 1px solid var(--line);
+  gap: 1.15em;
+  margin-top: clamp(22px, 2.2vw, 42px);
+  color: var(--ink);
 }
-.publication footer {
+.kicker:before {
+  content: '';
+  flex: none;
+  width: 2.4em;
+  height: 2px;
+  background: var(--color);
+}
+.byline {
+  margin-top: 1.1em;
+  color: var(--gray);
+  font-size: clamp(14px, 1.1vw, 19px);
+  line-height: 1.5;
+}
+.byline a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* A project or service: the title waits on the left while the story scrolls. */
+.sheet {
+  align-items: start;
+}
+/* A long word in the title widens its column before it would break. */
+.sheet:not([data-kind='note']) {
+  grid-template-columns: minmax(37%, min-content) minmax(0, 1fr);
+}
+@media (max-width: 1050px) {
+  .sheet:not([data-kind='note']) {
+    grid-template-columns: minmax(39%, min-content) minmax(0, 1fr);
+  }
+}
+.sheet-head {
+  grid-area: 1 / 1 / 3 / 2;
+  position: sticky;
+  top: clamp(24px, 2.6vw, 50px);
+}
+.sheet .sheet-visual {
+  grid-area: 1 / 2;
+  margin-bottom: clamp(26px, 2.9vw, 56px);
+}
+.sheet-visual .picture {
+  aspect-ratio: 1.45;
+}
+.sheet-body {
+  grid-area: 2 / 2;
+}
+/* A note: the longer title runs across, and its cover waits instead. */
+.sheet[data-kind='note'] .sheet-head {
+  grid-area: 1 / 1 / 2 / -1;
+  position: static;
+  margin-bottom: clamp(36px, 4.4vw, 84px);
+}
+.sheet[data-kind='note'] h1 {
+  max-width: 12.5em;
+}
+.sheet[data-kind='note'] .sheet-visual {
+  grid-area: 2 / 1;
+  position: sticky;
+  top: clamp(24px, 2.6vw, 50px);
+  margin: 0;
+}
+.sheet-body > p {
+  max-width: 62ch;
+  margin-top: 0.9em;
+  font-size: clamp(16px, 1.25vw, 22px);
+  line-height: 1.58;
+  letter-spacing: -0.01em;
+}
+.sheet-body > p:first-child {
+  max-width: 34em;
+  margin-top: 0;
+  font-size: clamp(19px, 1.62vw, 30px);
+  line-height: 1.42;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.sheet-body > h2 {
+  margin: 1.5em 0 0;
+  padding-top: 1.05em;
   border-top: 1px solid var(--line);
-  border-bottom: none;
-  flex-wrap: wrap;
-  font-size: clamp(14px, 1.2vw, 18px);
+  font-size: clamp(23px, 2.05vw, 39px);
+  font-weight: 520;
+  letter-spacing: -0.045em;
+  line-height: 1.16;
 }
-.publication main {
-  padding-block: clamp(36px, 5vw, 80px);
+.sheet-body > h2 + p {
+  margin-top: 0.6em;
 }
-.publication article {
-  max-width: 750px;
-  margin-inline: auto;
+.sheet-body .deliverables {
+  font-size: clamp(16px, 1.25vw, 22px);
+  letter-spacing: -0.01em;
 }
-.publication h1 {
-  margin: 0 0 0.6em;
-  font-size: clamp(38px, 6vw, 76px);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-.publication article h2 {
-  font-size: clamp(24px, 2.3vw, 32px);
-  margin: 1.4em 0 0;
-}
-.publication .byline {
-  font-size: 1em;
-  margin: -0.6em 0 1.5em;
-}
-.publication article .work-thumb {
-  margin-bottom: 2em;
-}
-.publication .more {
-  display: grid;
-  margin-top: 3em;
-}
-.publication .more a {
-  border-top: 1px solid var(--line);
-  padding-block: 1em;
-  font-size: clamp(18px, 2vw, 23px);
-  font-weight: 500;
-}
-.publication .work-list strong {
-  grid-column: 1/-1;
-}
-.publication .more a:hover,
-.publication footer a:hover,
-.publication .work-list a:hover strong {
-  color: var(--action);
+.sheet-head .inquiry {
+  gap: 12px 24px;
+  margin-top: clamp(28px, 2.8vw, 55px);
 }
 .publication .text-link {
   max-width: 100%;
 }
-.publication .trail {
+.more {
+  margin-top: clamp(56px, 6.2vw, 120px);
+}
+.more h2 {
+  margin: 0 0 0.55em;
+  font-size: clamp(34px, 3.6vw, 66px);
+}
+.more .reading-links {
+  margin: 0;
+}
+.more .reading-links > :last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+/* The work index is the home page's gallery with every project on the page. */
+.page-head {
   display: flex;
+  align-items: end;
+  justify-content: space-between;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.45em 0.7em;
-  color: var(--gray);
-  margin-bottom: 2em;
-  font-size: clamp(14px, 1.1vw, 16px);
+  gap: 22px clamp(24px, 4vw, 80px);
+  margin-bottom: clamp(30px, 3.4vw, 64px);
 }
-.publication .trail:has(+ article) {
-  max-width: 750px;
-  margin-inline: auto;
+.filters[hidden] {
+  display: none;
 }
-.publication .trail a,
-.publication .byline a {
-  color: var(--action-hover);
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+.gallery-page .work-list small {
+  opacity: 1;
+  translate: none;
 }
-.publication .trail a:hover,
-.publication .byline a:hover {
-  color: var(--ink);
+@media (max-width: 830px) {
+  .publication h1 {
+    font-size: clamp(40px, 9.5vw, 66px);
+  }
+  .sheet-head,
+  .sheet[data-kind='note'] .sheet-visual {
+    position: static;
+  }
+  .sheet-head,
+  .sheet[data-kind='note'] .sheet-head {
+    margin-bottom: 30px;
+  }
+  .sheet[data-kind='note'] .sheet-visual {
+    max-width: 420px;
+    margin-bottom: 30px;
+  }
 }
-.publication .inquiry {
-  margin-top: 2em;
+@media (max-width: 760px) {
+  #nav :is(.here, [aria-current]) {
+    color: var(--color);
+  }
+  #nav :is(.here, [aria-current]):after {
+    content: none;
+  }
+}
+
+/* One of the hero's dotted marks comes along too. It rises from behind the
+   picture's top corner; where that corner is empty it leans in from the edge. */
+.publication > .artwork {
+  inset: 0 0 auto;
+  height: clamp(380px, 46vw, 900px);
+  z-index: -1;
+}
+.publication > .artwork:before {
+  content: none;
+}
+.publication > .artwork:after {
+  top: 3%;
+  right: -13%;
+}
+@media (min-width: 761px) {
+  .publication > .artwork:after {
+    top: -7.3%;
+    right: -1.3%;
+  }
+  .publication:has(.gallery-page, [data-kind='note']) > .artwork:after {
+    top: -12%;
+    right: -6.9%;
+  }
 }

@@ -1,34 +1,4 @@
-const $ = (selector) => document.querySelector(selector)
-const all = (selector) => [...document.querySelectorAll(selector)]
-const menu = $('#menu')
-const nav = $('#nav')
-
-function toggleMenu(open) {
-  menu.setAttribute('aria-expanded', String(open))
-  menu.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu')
-  nav.classList.toggle('open', open)
-}
-
-menu.addEventListener('click', () => {
-  const open = !nav.classList.contains('open')
-  toggleMenu(open)
-  if (open) nav.querySelector('a').focus({ preventScroll: true })
-})
-document.addEventListener('click', (event) => {
-  if (!menu.contains(event.target)) toggleMenu(false)
-})
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && nav.classList.contains('open')) {
-    toggleMenu(false)
-    menu.focus()
-  }
-})
-document.addEventListener('focusin', (event) => {
-  if (!event.target.closest('.nav-row')) toggleMenu(false)
-})
-matchMedia('(min-width: 761px)').addEventListener('change', () =>
-  toggleMenu(false),
-)
+import { $, all, toggleMenu, filterWorks } from './shell.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const ease = 'cubic-bezier(.21,.77,.2,1)'
@@ -168,25 +138,6 @@ previousNote.onclick = () => stepNote(-1)
 nextNote.onclick = () => stepNote(1)
 notes.addEventListener('scroll', updateNotes, { passive: true })
 new ResizeObserver(updateNotes).observe(notes)
-
-let timer
-$('.copy').addEventListener('click', async () => {
-  const address = $('.address a')
-  const status = $('.status')
-  try {
-    await navigator.clipboard.writeText(address.textContent.trim())
-    status.textContent = 'Alamat email disalin'
-  } catch {
-    const selection = window.getSelection()
-    selection.selectAllChildren(address)
-    status.textContent = 'Alamat dipilih. Salin dengan ⌘C atau Ctrl+C.'
-  }
-  clearTimeout(timer)
-  timer = setTimeout(() => {
-    status.textContent = ''
-  }, 3000)
-})
-$('#year').textContent = new Date().getFullYear()
 
 // Keep two slides on either side ready for a swipe through the wrap.
 const gallery = $('.gallery')
@@ -350,22 +301,7 @@ for (const entry of entries) {
   }
   entry.append(source, $('.case-link svg').cloneNode(true))
 }
-const filters = all('.filters button')
-filters.forEach((filter, index) => {
-  filter.onclick = () => {
-    const scrolled = archive.getBoundingClientRect().top < 0
-    for (const item of filters)
-      item.setAttribute('aria-pressed', item === filter)
-    for (const entry of entries)
-      entry.hidden = index !== 0 && entry.dataset.type !== filter.textContent
-    const count = entries.filter((entry) => !entry.hidden).length
-    if (index === 0) list.dataset.layout = 'mixed'
-    else if (count === 1) list.dataset.layout = 'single'
-    else list.dataset.layout = count <= 4 ? 'pairs' : 'triples'
-    if (scrolled)
-      archive.scrollIntoView({ block: 'start', behavior: 'instant' })
-  }
-})
+filterWorks(archive, entries)
 function toggleArchive(open) {
   archive.hidden = !open
   trigger.setAttribute('aria-expanded', String(open))
