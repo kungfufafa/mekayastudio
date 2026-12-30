@@ -7,10 +7,18 @@
     "dev": "vite",
     "build": "vite build && node scripts/check-seo.js",
     "preview": "vite preview",
-    "standalone": "node scripts/standalone.js"
+    "deploy": "npm run build && wrangler deploy && wrangler deploy --config wrangler.redirects.jsonc",
+    "standalone": "node scripts/standalone.js",
+    "cards": "node scripts/render-cards.js",
+    "check:deploy": "npm run build && wrangler deploy --dry-run && wrangler deploy --dry-run --config wrangler.redirects.jsonc",
+    "check:links": "node scripts/check-links.js",
+    "check:ui": "node scripts/check-ui.js"
   },
   "devDependencies": {
     "cheerio": "^1.1.2",
-    "vite": "^7.3.0"
+    "image-size": "^2.4.0",
+    "playwright-core": "^1.66.1",
+    "vite": "^7.3.0",
+    "wrangler": "^4.177.0"
   }
 }

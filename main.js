@@ -168,7 +168,6 @@ previousNote.onclick = () => stepNote(-1)
 nextNote.onclick = () => stepNote(1)
 notes.addEventListener('scroll', updateNotes, { passive: true })
 new ResizeObserver(updateNotes).observe(notes)
-updateNotes()
 
 let timer
 $('.copy').addEventListener('click', async () => {
@@ -339,7 +338,7 @@ for (const entry of entries) {
   thumb.append(entry.firstElementChild)
   entry.prepend(thumb)
   const source = document.createElement('small')
-  if (entry.href) {
+  if (entry.href && !entry.dataset.source) {
     entry.target = '_blank'
     entry.rel = 'noopener'
     const account = entry.pathname.split('/')[1]
@@ -494,18 +493,21 @@ function makeDemo(id) {
 }
 
 // Product reel. Keep all chapters and controls on one seekable timeline.
-for (const card of cases) {
-  const frame = document.createElement('div')
-  frame.className = 'frame show'
-  const title = document.createElement('strong')
-  title.textContent = card.dataset.name
-  const subtitle = document.createElement('span')
-  subtitle.textContent = card.dataset.summary
-  frame.append(card.firstElementChild.cloneNode(true), title, subtitle)
-  $('.frame.end').before(frame)
+let frames
+function prepareFilm() {
+  for (const card of cases) {
+    const frame = document.createElement('div')
+    frame.className = 'frame show'
+    const title = document.createElement('strong')
+    title.textContent = card.dataset.name
+    const subtitle = document.createElement('span')
+    subtitle.textContent = card.dataset.summary
+    frame.append(card.firstElementChild.cloneNode(true), title, subtitle)
+    $('.frame.end').before(frame)
+  }
+  frames = all('.frame')
 }
 const film = $('#film'),
-  frames = all('.frame'),
   toggle = $('#toggle'),
   seek = $('.player input')
 const cut = [0, 2]
@@ -561,6 +563,7 @@ function setPlaying(run) {
   tick = requestAnimationFrame(animate)
 }
 $('.play').onclick = () => {
+  if (!frames) prepareFilm()
   film.showModal()
   renderFilm(0)
   setPlaying(true)
@@ -718,13 +721,13 @@ const directory = [
   },
   ...entries.map((entry, i) => ({
     name: entry.querySelector('strong').textContent,
-    kind: entry.dataset.platform || (entry.href ? 'GitHub' : entry.dataset.type),
+    kind: entry.dataset.type,
     keywords:
       entry.querySelector('strong + span').textContent +
       ' ' +
       entry.dataset.type +
       ' ' +
-      (entry.href ? entry.pathname : cases[i].getAttribute('aria-label') || ''),
+      (entry.dataset.source || entry.href || cases[i].getAttribute('aria-label') || ''),
     artwork: entry.querySelector('.work-thumb'),
     href: entry.href,
     action: () => entry.click(),
@@ -763,7 +766,7 @@ function showResults() {
     const row = document.createElement(item.href ? 'a' : 'button')
     if (item.href) {
       row.href = item.href
-      if (!item.href.startsWith('#')) {
+      if (row.origin !== location.origin) {
         row.target = '_blank'
         row.rel = 'noopener'
       }
@@ -1339,10 +1342,12 @@ if ('IntersectionObserver' in window && !reduced.matches) {
     for (const element of all(selector)) {
       const box = element.getBoundingClientRect()
       if (box.height && box.top < innerHeight) continue
-      element.classList.add('reveal')
       shares.set(element, share)
-      arrivals.observe(element)
     }
+  for (const element of shares.keys()) {
+    element.classList.add('reveal')
+    arrivals.observe(element)
+  }
   for (const group of all('.notes, .letters'))
     [...group.children].forEach((child, i) => child.style.setProperty('--i', i))
 }

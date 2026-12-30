@@ -1,137 +1,123 @@
 import { load } from 'cheerio'
-
-export const origin = new URL(
-  process.env.SITE_URL || 'https://mekayastudio.com',
-).origin
-const studio = {
-  '@type': 'Organization',
-  '@id': origin + '/#studio',
-  name: 'MekayaStudio',
-  url: origin + '/',
-  logo: origin + '/mekaya-logo.png',
-  email: 'developer@mekayastudio.com',
-}
-const author = {
-  '@type': 'Person',
-  name: 'Apriansyah',
-  url: 'http://apriansyah.rizqis.com/',
-}
-const escape = (s) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
-
-function metadata(path, title, description, type, extra = {}) {
-  const url = origin + path
-  const image = origin + '/mekaya-studio.jpg'
-  const tags = {
-    'og:locale': 'id_ID',
-    'og:site_name': studio.name,
-    'og:type': type === 'Article' ? 'article' : 'website',
-    'og:title': title,
-    'og:description': description,
-    'og:url': url,
-    'og:image': image,
-    'og:image:width': '1200',
-    'og:image:height': '630',
-    'og:image:alt': 'Logo Mekaya dengan tombol merah dan biru',
-    'twitter:card': 'summary_large_image',
-    'twitter:title': title,
-    'twitter:description': description,
-    'twitter:image': image,
-    'twitter:image:alt': 'Logo Mekaya dengan tombol merah dan biru',
-  }
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': type,
-    url,
-    name: title,
-    description,
-    image,
-    ...(type === 'Service'
-      ? { provider: studio }
-      : { inLanguage: 'id', publisher: studio }),
-    ...extra,
-  }
-  return [
-    '<link rel="canonical" href="' + escape(url) + '">',
-    ...Object.entries(tags).map(
-      ([key, value]) =>
-        '<meta ' +
-        (key.startsWith('og:') ? 'property' : 'name') +
-        '="' +
-        key +
-        '" content="' +
-        escape(value) +
-        '">',
-    ),
-    '<script type="application/ld+json">' +
-      JSON.stringify(schema).replaceAll('<', '\\u003c') +
-      '</script>',
-  ].join('\n  ')
-}
+import { projects } from './projects.js'
+import {
+  origin,
+  escape,
+  metadata,
+  slugOf,
+  breadcrumbs,
+  previewUrl,
+} from './metadata.js'
 
 export function homeMetadata(html) {
   const $ = load(html)
-  return metadata(
-    '/',
-    $('title').text(),
-    $('meta[name=description]').attr('content'),
-    'WebSite',
-    {
-      name: studio.name,
-      author,
-    },
-  )
+  return metadata({
+    path: '/',
+    name: 'MekayaStudio',
+    title: $('title').text(),
+    description: $('meta[name=description]').attr('content'),
+    summary:
+      'Studio digital Apriansyah untuk desain UI/UX, web, dan aplikasi di Indonesia.',
+    alt: 'MekayaStudio — Dari ide ke produk digital, dengan tombol logo merah dan kode biru',
+  })
 }
 
-const projects = {
-  'kepala-bantal':
-    'Penonton Kepala Bantal memilih lagu dan mengusulkan konsep cerita. Apriansyah mengolahnya menjadi animasi pendek dengan bantuan AI untuk Instagram Reels.',
-  oceanmall:
-    'OceanMall menghubungkan etalase toko online dengan pengelolaan pesanan. Pembeli bisa memilih produk, sementara tim toko menangani pesanan yang masuk.',
-  wms: 'WMS merupakan aplikasi web untuk tim gudang dan distribusi Complete Selular. Fokusnya pada pergerakan barang dari gudang hingga distribusi.',
-  helpdesk:
-    'Helpdesk mempertemukan pelapor dan tim dukungan dalam satu alur. Masalah dicatat sebagai tiket, lalu ditugaskan kepada petugas yang akan menanganinya.',
-  'ocean-space':
-    'Situs profil Ocean Space memperkenalkan grup perusahaan kepada pengunjung. Proyek ini berfokus pada penyajian informasi perusahaan di web.',
-  lms: 'LMS adalah arsip digital untuk dokumen legal perusahaan. Aplikasi web ini membantu tim menyimpan dan menemukan kembali berkas legal yang mereka butuhkan.',
-  unboxing:
-    'Desain ulang Unboxing.id berfokus pada cara pengunjung menjelajahi katalog dan membaca informasi produk di situs.',
-  krsan:
-    'KRSan membantu mahasiswa yang melanjutkan studi dari D3 ke S1 mencoba susunan mata kuliah sebelum mengisi kartu rencana studi.',
-  'filament-document':
-    'Filament Document menyediakan dua cara untuk mengelola dokumen. Tim menggunakan panel admin, sementara aplikasi lain terhubung melalui API.',
-  'filament-ai-assistant':
-    'Filament AI Assistant adalah plugin untuk menambahkan asisten AI ke dalam panel Filament pada aplikasi Laravel.',
-  'wag-hub':
-    'WAG Hub menyatukan integrasi pesan WhatsApp untuk beberapa aplikasi. Tiap aplikasi dapat terhubung ke layanan pesan yang sama.',
+const notes = {
+  nama: {
+    description:
+      'Apriansyah bercerita tentang lima bentuk huruf yang menyusun satu simbol Mekaya dan garis yang dipakai bersama oleh beberapa huruf.',
+    related: ['desain-ui-ux'],
+  },
+  offline: {
+    description:
+      'Bagaimana Duwit menyimpan transaksi saat ponsel kehilangan sinyal? Pelajari peran SQLite dan perbedaan penyimpanan lokal dengan cadangan data.',
+    related: ['duwit', 'aplikasi-seluler-dan-desktop'],
+  },
+  keyboard: {
+    description:
+      'Pelajari cara menguji aplikasi tanpa mouse, menyusun urutan fokus, dan mengembalikan fokus ke tombol yang tepat saat dialog ditutup.',
+    related: ['tabler', 'desain-ui-ux'],
+  },
 }
-
-const noteDescriptions = {
-  nama: 'Apriansyah bercerita tentang lima bentuk huruf yang menyusun satu simbol Mekaya dan garis yang dipakai bersama oleh beberapa huruf.',
-  offline:
-    'Bagaimana Duwit menyimpan transaksi saat ponsel kehilangan sinyal? Pelajari peran SQLite dan perbedaan penyimpanan lokal dengan cadangan data.',
-  keyboard:
-    'Pelajari cara menguji aplikasi tanpa mouse, menyusun urutan fokus, dan mengembalikan fokus ke tombol yang tepat saat dialog ditutup.',
+const services = {
+  desain: {
+    description:
+      'Jasa desain UI/UX MekayaStudio meliputi pemetaan alur pengguna, prototipe Figma, pengujian, dan komponen antarmuka untuk tim pengembang.',
+    heading: 'Bagaimana menguji alur sebelum menulis kode?',
+    story:
+      'Ambil contoh penandatanganan di Paraf. Berikan prototipe pada seorang peninjau dan minta ia mencari dokumen yang perlu ditandatangani. Amati bagian yang membuatnya ragu. Label, urutan langkah, dan tampilan status bisa diperbaiki sebelum tim membangun fitur.',
+    related: ['paraf', 'unboxing', 'merancang-aplikasi-untuk-keyboard'],
+  },
+  web: {
+    description:
+      'MekayaStudio membangun situs profil, toko online, dan aplikasi operasional berbasis web dengan integrasi CMS, basis data, atau API.',
+    heading: 'Apa yang perlu disiapkan untuk proyek web?',
+    story:
+      'Mulailah dengan satu contoh pekerjaan dari awal sampai akhir. Untuk aplikasi dukungan, tunjukkan laporan yang biasa masuk, siapa yang menerima laporan, dan bagaimana tim tahu masalah sudah selesai. Contoh seperti ini membantu menentukan bagian yang bisa diakses publik dan bagian yang perlu panel khusus.',
+    related: ['helpdesk', 'oceanmall', 'ocean-space'],
+  },
+  aplikasi: {
+    description:
+      'MekayaStudio merancang dan membangun aplikasi seluler dan desktop, dari prototipe sampai pengujian di perangkat pengguna dan persiapan rilis.',
+    heading: 'Bagaimana menentukan platform yang tepat?',
+    story:
+      'Ceritakan di mana pekerjaan dilakukan. Untuk petugas yang mengunjungi gerai seperti pengguna SAM, ponsel memudahkan pencatatan di lokasi. Untuk pekerjaan berulang dengan tabel seperti di Tabler, layar lebar dan pintasan keyboard jadi pertimbangan utama.',
+    related: ['sam', 'tabler', 'duwit-tanpa-internet'],
+  },
 }
 
 export function staticFiles(html) {
-  // The modal templates and gallery are the single source for the public pages.
   const $ = load(html.replaceAll('./assets/', '/assets/'))
   const files = new Map()
-  const urls = ['/']
+  const paths = ['/']
   const works = []
+  const directory = new Map()
+  for (const node of $('a[data-open], a[data-slug]')) {
+    const card = $(node)
+    const path = card.attr('href')
+    const id = card.attr('data-open')
+    const name = id
+      ? load(
+          $('#' + id).html(),
+          null,
+          false,
+        )('h2')
+          .text()
+          .replace(/\.$/, '')
+      : card.find('strong').text()
+    directory.set(slugOf(path), { path, name })
+  }
   const head = $('link[rel=icon],link[rel=stylesheet],link[as=font]')
     .not('[href*=InstrumentSerif]')
     .toArray()
     .map((n) => $.html(n))
     .join('\n  ')
   const logo = $('.top .wordmark').html()
+  const profile = $('#studio a[href^="http://apriansyah."]').attr('href')
+  const byline = `<p class="byline">Oleh <a href="${escape(profile)}">Apriansyah</a> · MekayaStudio</p>`
 
-  function page(path, title, description, type, content, extra) {
-    if (!path.startsWith('/') || !path.endsWith('/') || urls.includes(path))
+  function relatedLinks(ids) {
+    return `<aside class="more" aria-label="Baca juga">${ids
+      .map((id) => {
+        const { path, name } = directory.get(id)
+        return `<a href="${path}">${escape(name)} ↗</a>`
+      })
+      .join('')}</aside>`
+  }
+
+  function page(data, content) {
+    const { path, name, description } = data
+    if (!path.startsWith('/') || !path.endsWith('/') || paths.includes(path))
       throw Error('Invalid path ' + path)
-    urls.push(path)
-    const fullTitle = title + ' — MekayaStudio'
+    paths.push(path)
+    const title = (data.title || name) + ' — MekayaStudio'
+    const trail = breadcrumbs(path, name)
+      .map((crumb) =>
+        crumb.path === path
+          ? `<span aria-current="page">${escape(crumb.name)}</span>`
+          : `<a href="${crumb.path}">${escape(crumb.name)}</a>`,
+      )
+      .join('<span aria-hidden="true">/</span>')
     files.set(
       path.slice(1) + 'index.html',
       `<!doctype html>
@@ -139,22 +125,26 @@ export function staticFiles(html) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escape(fullTitle)}</title>
+  <title>${escape(title)}</title>
   <meta name="description" content="${escape(description)}">
-  ${metadata(path, fullTitle, description, type, extra)}
+  ${metadata({ ...data, title })}
   ${head}
 </head>
 <body class="publication">
   <a href="#isi" class="skip">Lewati navigasi</a>
   <header><a class="wordmark" href="/" aria-label="MekayaStudio, beranda">${logo}</a><a class="text-link" href="/#kontak">Mari ngobrol ↗</a></header>
-  <main id="isi">${content}</main>
-  <footer><a href="/">← Beranda</a><a href="/karya/">Semua karya</a><a href="/#catatan">Catatan</a></footer>
+  <main id="isi">
+    <nav class="trail" aria-label="Posisi halaman">${trail}</nav>
+    ${content}
+  </main>
+  <footer><a href="/">← Beranda</a><a href="/karya/">Semua karya</a><a href="/#layanan">Layanan</a><a href="/#catatan">Catatan</a></footer>
 </body>
 </html>\n`,
     )
   }
 
-  function project(card, path, title, summary, body) {
+  function project(card, path, name, summary, detail) {
+    const study = projects[slugOf(path)]
     const cover = card.children().first().clone()
     const pictures = cover.find('img').addBack('img')
     pictures.attr('loading', 'lazy').removeAttr('fetchpriority')
@@ -163,38 +153,62 @@ export function staticFiles(html) {
         'sizes',
         '(max-width: 620px) 47vw, (max-width: 960px) 23vw, 25vw',
       )
-    const thumbnail = $.html(cover)
-    works.push({ path, title, thumbnail, summary })
+    works.push({ path, title: name, thumbnail: $.html(cover), summary })
     pictures.removeAttr('loading').removeAttr('decoding')
     if (cover.is('.app-art'))
       pictures.attr('sizes', '(max-width: 760px) 48vw, 420px')
     if (cover.is('.reel-covers')) pictures.attr('sizes', 'min(30vw, 250px)')
-    const description = load(body, null, false)('p').first().text()
+    if (pictures.length === 1) pictures.attr('alt', study.alt)
+    else if (cover.is('.reel-covers'))
+      cover.attr({ role: 'img', 'aria-label': study.alt })
+    const platform = card.attr('data-platform') || 'GitHub'
+    const action = platform === 'Instagram' ? 'Tonton animasi' : 'Lihat proyek'
+    const source = card.attr('data-source')
+    const links = detail
+      ? detail('a[href^=https]')
+          .toArray()
+          .map((n) => n.attribs.href)
+      : [source]
+    const more = `<h2>${escape(study.heading)}</h2><p>${escape(study.story)}</p>`
+    if (detail) {
+      const sourceLink = detail('a[href^="https://github.com/"]')
+      sourceLink.before(more)
+    }
+    const body = detail
+      ? detail.html()
+      : `<p>${escape(study.lead)}</p>
+      ${more}<p>${escape(study.detail)}</p>
+      <a class="text-link" rel="noopener" target="_blank" href="${escape(source)}">${action} di ${platform} ↗</a>`
     page(
-      path,
-      title + ' · ' + summary,
-      description,
-      'CreativeWork',
-      `
-    <article>
-      <a class="section-link" href="/karya/">← Semua karya</a>
-      <h1>${escape(title)}</h1>
+      {
+        path,
+        name,
+        type: 'CreativeWork',
+        title: name + ' · ' + summary,
+        description: study.lead,
+        alt: study.alt,
+        extra: { sameAs: links },
+      },
+      `<article>
+      <h1>${escape(name)}</h1>
+      <p class="byline">${escape(summary)}</p>
       <div class="work-thumb">${$.html(cover)}</div>
       ${body}
+      ${relatedLinks(study.related)}
     </article>`,
-      { name: title, creator: author },
     )
   }
 
-  $('a[data-open]').each((_, node) => {
+  for (const node of $('a[data-open], a[data-slug]')) {
     const card = $(node)
-    const path = card.attr('href')
     const id = card.attr('data-open')
+    const { path, name } = directory.get(slugOf(card.attr('href')))
+    if (!id) {
+      project(card, path, name, card.children('span').last().text())
+      continue
+    }
     const detail = load($('#' + id).html(), null, false)
-    const title = detail('h2').text().replace(/\.$/, '')
-    detail('h2').remove()
-    const label = detail('small').text()
-    detail('small').remove()
+    detail('h2, small').remove()
     detail('h3').each((_, heading) => {
       heading.name = 'h2'
     })
@@ -209,75 +223,52 @@ export function staticFiles(html) {
         detail('p')
           .first()
           .after(
-            `<a class="text-link" href="/#demo/${id}">Coba demo ${title} ↗</a>`,
+            `<a class="text-link" href="/#demo/${id}">Coba demo ${escape(name)} ↗</a>`,
           )
-      project(card, path, title, card.attr('data-summary'), detail.html())
-      return
+      project(card, path, name, card.attr('data-summary'), detail)
+      continue
     }
-    const service = card.hasClass('skill')
-    const section = service ? 'layanan' : 'catatan'
-    const description = service
-      ? card.find('.explain').text()
-      : noteDescriptions[id]
-    const peers = $(service ? '.skill' : '.notes [data-open]')
-      .not(node)
-      .toArray()
-    const more = peers
-      .map((peer) => {
-        const other = load(
-          $('#' + $(peer).attr('data-open')).html(),
-          null,
-          false,
-        )
-        return `<a href="${$(peer).attr('href')}">${escape(other('h2').text())} ↗</a>`
-      })
-      .join('')
+    const service = services[id]
+    const info = service || notes[id]
+    if (service) {
+      detail('.inquiry').before(
+        `<h2>${escape(service.heading)}</h2><p>${escape(service.story)}</p>`,
+      )
+      detail('.inquiry svg').replaceWith(' ↗')
+    }
     page(
-      path,
-      title,
-      description,
-      service ? 'Service' : 'Article',
-      `
-    <article>
-      <a class="section-link" href="/#${section}">← ${escape(label)}</a>
-      <h1>${escape(title)}</h1>
-      ${service ? '' : '<p class="byline">Oleh Apriansyah</p>'}
+      {
+        path,
+        name,
+        description: info.description,
+        type: service ? 'Service' : 'Article',
+        summary: card.find(service ? '.explain' : '.note-summary').text(),
+      },
+      `<article>
+      <h1>${escape(name)}</h1>
+      ${service ? '' : byline}
       ${detail.html()}
-      <aside class="more">${more}</aside>
+      ${relatedLinks(info.related)}
     </article>`,
-      service ? { serviceType: title } : { headline: title, author },
     )
-  })
-
-  $('.work-list a[data-slug]').each((_, node) => {
-    const card = $(node)
-    const slug = card.attr('data-slug')
-    const title = card.find('strong').text()
-    const platform = card.attr('data-platform') || 'GitHub'
-    const action = platform === 'Instagram' ? 'Tonton animasi' : 'Lihat proyek'
-    project(
-      card,
-      '/karya/' + slug + '/',
-      title,
-      card.children('span').last().text(),
-      `<p>${escape(projects[slug])}</p>
-       <a class="text-link" rel="noopener" target="_blank" href="${escape(card.attr('href'))}">${action} di ${platform} ↗</a>`,
-    )
-  })
+  }
 
   const cards = works.map(
     ({ path, title, thumbnail, summary }) =>
-      `<a href="${path}"><span class="work-thumb">${thumbnail}</span><strong>${escape(title)}</strong><span>${escape(summary)}</span></a>`,
+      `<a href="${path}"><span class="work-thumb" aria-hidden="true">${thumbnail}</span><strong>${escape(title)}</strong><span>${escape(summary)}</span></a>`,
   )
   page(
-    '/karya/',
-    'Semua karya',
-    'Jelajahi proyek MekayaStudio, mulai dari aplikasi seluler dan desktop hingga situs web, plugin, API, dan animasi AI.',
-    'CollectionPage',
-    `<h1>Semua <em>karya.</em></h1><div class="work-list" data-layout="mixed">${cards.join('\n')}</div>`,
     {
-      mainEntity: {
+      path: '/karya/',
+      name: 'Semua karya',
+      type: 'CollectionPage',
+      title: 'Portofolio aplikasi, web, dan animasi AI',
+      alt: 'Pilihan karya MekayaStudio dengan tampilan Tabler, OnTime, dan Duwit',
+      description:
+        'Jelajahi proyek MekayaStudio, mulai dari aplikasi seluler dan desktop hingga situs web, plugin, API, dan animasi AI.',
+      extra: {
         '@type': 'ItemList',
+        numberOfItems: works.length,
         itemListElement: works.map(({ path, title }, i) => ({
           '@type': 'ListItem',
           position: i + 1,
@@ -286,13 +277,14 @@ export function staticFiles(html) {
         })),
       },
     },
+    `<h1>Semua <em>karya.</em></h1><div class="work-list" data-layout="mixed">${cards.join('\n')}</div>`,
   )
 
   files.set(
     'sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((path) => '  <url><loc>' + origin + path + '</loc></url>').join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${paths.map((path) => `  <url><loc>${origin + path}</loc><image:image><image:loc>${escape(previewUrl(path))}</image:loc></image:image></url>`).join('\n')}
 </urlset>\n`,
   )
   files.set(

@@ -41,6 +41,7 @@ const page = source
     /href="\/(karya|layanan|catatan)\/[^"]+\/"([^>]+)data-open="([^"]+)"/g,
     'href="#$1/$3"$2data-open="$3"',
   )
+  .replace(/href="\/karya\/[^"]+\/" data-source="([^"]+)"/g, 'href="$1"')
   .replaceAll('href="/karya/"', 'href="#semua-karya"')
   .replace(
     / +<a href="#semua-karya" class="text-link">Indeks proyek ↗<\/a>\n/,

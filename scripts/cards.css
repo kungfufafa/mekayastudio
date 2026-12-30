@@ -1,0 +1,186 @@
+body {
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  position: relative;
+  background:
+    radial-gradient(
+      ellipse 72% 115% at 99% 85%,
+      var(--wash) 8%,
+      transparent 92%
+    ),
+    #fffefa;
+}
+body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#29201c36 1.35px, transparent 1.6px) 0 0 / 17px
+    17px;
+  mask-image: linear-gradient(105deg, transparent 31%, black 110%);
+}
+.brand,
+main,
+footer {
+  position: absolute;
+  left: 64px;
+}
+.brand {
+  width: 198px;
+  top: 54px;
+}
+main {
+  top: 51%;
+  translate: 0 -50%;
+  width: 426px;
+}
+h1 {
+  font: 590 101px/0.99 'General Sans';
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+}
+p {
+  margin-top: 24px;
+  max-width: 405px;
+  font: 460 36px/1.13 'General Sans';
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+  color: #353538;
+}
+p:empty {
+  display: none;
+}
+footer {
+  display: flex;
+  bottom: 54px;
+  font: 500 22px/1.3 'IBM Plex Mono';
+  gap: 20px;
+  align-items: center;
+}
+footer i {
+  width: 37px;
+  height: 2px;
+  background: var(--color);
+}
+footer b {
+  font-weight: inherit;
+}
+figure {
+  position: absolute;
+  width: 650px;
+  right: 30px;
+  top: 50%;
+  translate: 0 -50%;
+}
+.work-thumb {
+  margin: 0;
+  transform: rotate(-5deg);
+  border-radius: 24px;
+  box-shadow:
+    0 35px 55px -24px #23193359,
+    0 6px 12px #18121f14;
+}
+#wecic .work-thumb,
+#krsan .work-thumb,
+#oceanmall .work-thumb,
+#wag-hub .work-thumb {
+  transform: rotate(5deg);
+}
+#kepala-bantal .work-thumb {
+  aspect-ratio: 1.78;
+}
+#filament-ai-assistant h1,
+#filament-document h1 {
+  font-size: 79px;
+}
+#kepala-bantal h1,
+#ocean-space h1 {
+  font-size: 91px;
+}
+.feature main {
+  width: 605px;
+}
+.feature h1 {
+  font-size: 99px;
+  line-height: 1.01;
+}
+.feature em {
+  color: var(--color);
+  font: italic 400 1.12em/0.92 'Instrument Serif';
+  letter-spacing: -0.035em;
+}
+.feature figure {
+  width: 535px;
+  right: 35px;
+}
+.feature figure > img {
+  width: 100%;
+  height: 495px;
+  object-fit: contain;
+}
+#beranda main {
+  width: 697px;
+}
+#beranda h1 {
+  font-size: 111px;
+}
+#beranda h1 span {
+  position: relative;
+  margin-inline: 0.09em;
+}
+#beranda h1 img {
+  position: absolute;
+  width: 149%;
+  height: 110%;
+  top: -6%;
+  left: -24%;
+  z-index: -1;
+}
+.keys {
+  position: relative;
+  height: 520px;
+}
+.keys img {
+  position: absolute;
+  width: 375px;
+}
+.keys img:first-child {
+  top: -7px;
+  left: 0;
+}
+.keys img + img {
+  width: 312px;
+  bottom: -1px;
+  right: 0;
+}
+#beranda figure {
+  width: 465px;
+}
+#beranda .keys img:first-child {
+  width: 345px;
+}
+#karya h1 {
+  font-size: 137px;
+}
+.stack {
+  position: relative;
+  height: 500px;
+}
+.stack .work-thumb {
+  width: 425px;
+  position: absolute;
+}
+.stack .work-thumb:first-child {
+  top: 2px;
+  left: -65px;
+  transform: rotate(-10deg);
+}
+.stack .work-thumb:nth-child(2) {
+  right: 15px;
+  top: 85px;
+  transform: rotate(8deg);
+}
+.stack .work-thumb:last-child {
+  left: -35px;
+  bottom: 0;
+}

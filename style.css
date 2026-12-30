@@ -133,7 +133,7 @@ svg.icon {
 .address a,
 .to-top,
 .actions,
-nav,
+#nav,
 .play,
 .pill,
 .text-link,
@@ -156,10 +156,10 @@ nav,
   width: clamp(128px, 10.4vw, 187px);
   height: auto;
 }
-nav {
+#nav {
   gap: clamp(28px, 3vw, 62px);
 }
-nav a,
+#nav a,
 .pill,
 .play,
 .bottom,
@@ -168,11 +168,11 @@ nav a,
   font-weight: 500;
   letter-spacing: -0.017em;
 }
-nav a {
+#nav a {
   position: relative;
   padding: 10px 0;
 }
-nav a:after {
+#nav a:after {
   content: '';
   position: absolute;
   left: 0;
@@ -184,7 +184,7 @@ nav a:after {
   transform: scaleX(0);
   transition: transform 0.29s var(--ease);
 }
-nav a:hover:after {
+#nav a:hover:after {
   transform-origin: left;
   transform: none;
 }
@@ -540,7 +540,7 @@ em {
   .intro p {
     max-width: 53vw;
   }
-  nav {
+  #nav {
     gap: 23px;
   }
   #karya {
@@ -586,7 +586,7 @@ em {
   #menu[aria-expanded='true'] i:last-child {
     transform: translateY(-3.75px) rotate(-45deg);
   }
-  nav {
+  #nav {
     position: absolute;
     inset: 100% 0 auto;
     display: none;
@@ -595,11 +595,11 @@ em {
     padding: 8px var(--edge) 24px;
     box-shadow: 0 16px 18px #1111;
   }
-  nav.open,
-  nav a {
+  #nav.open,
+  #nav a {
     display: block;
   }
-  nav a {
+  #nav a {
     font-size: 26px;
   }
   .hero {
@@ -2635,7 +2635,7 @@ article p {
   }
 }
 @media (max-width: 915px) and (min-width: 761px) {
-  nav {
+  #nav {
     gap: 15px;
   }
   .nav-tools .contact {
@@ -3846,12 +3846,6 @@ article p {
   font-size: clamp(24px, 2.3vw, 32px);
   margin: 1.4em 0 0;
 }
-.publication .section-link {
-  display: inline-block;
-  color: var(--action);
-  margin-bottom: 1.5em;
-  font-weight: 550;
-}
 .publication .byline {
   font-size: 1em;
   margin: -0.6em 0 1.5em;
@@ -3879,4 +3873,30 @@ article p {
 }
 .publication .text-link {
   max-width: 100%;
+}
+.publication .trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45em 0.7em;
+  color: var(--gray);
+  margin-bottom: 2em;
+  font-size: clamp(14px, 1.1vw, 16px);
+}
+.publication .trail:has(+ article) {
+  max-width: 750px;
+  margin-inline: auto;
+}
+.publication .trail a,
+.publication .byline a {
+  color: var(--action-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.publication .trail a:hover,
+.publication .byline a:hover {
+  color: var(--ink);
+}
+.publication .inquiry {
+  margin-top: 2em;
 }

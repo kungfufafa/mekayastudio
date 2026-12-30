@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mekayastudio",
+  "compatibility_date": "2026-12-17",
+  // The built pages are served as they are; no Worker code runs.
+  "assets": { "directory": "./dist" },
+  // The site answers at its own domain only.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mekayastudio.com", "custom_domain": true }]
+}

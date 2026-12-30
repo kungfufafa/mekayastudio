@@ -2,7 +2,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { load } from 'cheerio'
-import { origin } from './site.js'
+import { createHash } from 'node:crypto'
+import { imageSize } from 'image-size'
+import { origin } from './metadata.js'
+import { projects } from './projects.js'
 
 const read = (file) => readFileSync('dist/' + file, 'utf8')
 const sitemap = load(read('sitemap.xml'), { xml: true })
@@ -15,6 +18,12 @@ const seen = new Set()
 const titles = new Set()
 const descriptions = new Set()
 const assets = new Set()
+const previews = new Set()
+const projectUrls = Object.keys(projects).map(
+  (slug) => origin + '/karya/' + slug + '/',
+)
+for (const url of projectUrls)
+  assert.ok(urls.includes(url), 'Project missing: ' + url)
 const pending = new Set([origin + '/'])
 
 function checkFile(value, current) {
@@ -30,7 +39,13 @@ function checkFile(value, current) {
 
 for (const url of pending) {
   assert.ok(urls.includes(url), 'Missing from sitemap: ' + url)
-  const $ = load(read(new URL(url).pathname.slice(1) + 'index.html'))
+  const html = read(new URL(url).pathname.slice(1) + 'index.html')
+  const $ = load(html)
+  assert.ok(!html.includes('undefined'), url)
+  assert.ok(
+    Buffer.byteLength(html.split('</head>')[0]) < 300_000,
+    'Head too large: ' + url,
+  )
   const value = (selector, attr = 'content') => {
     const tag = $(selector)
     assert.equal(tag.length, 1, url + ' → ' + selector)
@@ -49,16 +64,82 @@ for (const url of pending) {
   value('h1', null)
   assert.equal(value('link[rel="canonical"]', 'href'), url)
   assert.equal(value('meta[property="og:url"]'), url)
-  assert.equal(value('meta[property="og:title"]'), title)
-  assert.equal(value('meta[name="twitter:description"]'), description)
+  assert.ok(!value('meta[name="robots"]').includes('noindex'))
+  const shareTitle = value('meta[property="og:title"]')
+  assert.ok(title.startsWith(shareTitle))
+  assert.equal(shareTitle, value('meta[name="twitter:title"]'))
+  assert.equal(
+    value('meta[property="og:description"]'),
+    value('meta[name="twitter:description"]'),
+  )
   assert.equal(value('meta[name="twitter:card"]'), 'summary_large_image')
   const image = value('meta[property="og:image"]')
   assert.equal(image, value('meta[name="twitter:image"]'))
+  assert.equal(value('meta[property="og:image:type"]'), 'image/jpeg')
+  assert.equal(value('meta[property="og:image:width"]'), '1200')
+  assert.equal(value('meta[property="og:image:height"]'), '630')
+  assert.equal(
+    value('meta[property="og:image:alt"]'),
+    value('meta[name="twitter:image:alt"]'),
+  )
+  assert.equal(new URL(image).origin, origin)
+  if (origin.startsWith('https:'))
+    assert.equal(value('meta[property="og:image:secure_url"]'), image)
   checkFile(image, url)
+  const bytes = readFileSync('dist' + new URL(image).pathname)
+  const { width, height, type } = imageSize(bytes)
+  assert.deepEqual([width, height, type], [1200, 630, 'jpg'], image)
+  assert.ok(bytes.length < 600_000, 'Oversized image: ' + image)
+  const hash = createHash('sha256').update(bytes).digest('hex')
+  assert.equal(new URL(image).searchParams.get('v'), hash.slice(0, 12))
+  assert.ok(!previews.has(hash), 'Reused social image: ' + image)
+  previews.add(hash)
+  const entry = sitemap('url').eq(urls.indexOf(url))
+  assert.equal(entry.find('image\\:loc').text(), image)
   const schema = JSON.parse(value('script[type="application/ld+json"]', null))
-  assert.equal(schema.url, url)
   assert.equal(schema['@context'], 'https://schema.org')
-  assert.ok(schema['@type'])
+  const [page, site, studio, author] = schema['@graph']
+  assert.equal(page.url, url)
+  assert.equal(page.name, title)
+  assert.equal(page.description, description)
+  assert.equal(page.primaryImageOfPage.url, image)
+  assert.equal(page.isPartOf['@id'], site['@id'])
+  assert.equal(site.publisher['@id'], studio['@id'])
+  assert.equal(studio.member['@id'], author['@id'])
+  checkFile(studio.logo, url)
+  if (url !== origin + '/') {
+    const crumbs = page.breadcrumb.itemListElement
+    assert.equal(crumbs.at(-1).item, url)
+    assert.deepEqual(
+      crumbs.map((c) => c.name),
+      $('.trail a, .trail [aria-current]')
+        .toArray()
+        .map((n) => $(n).text()),
+    )
+    const entity = page.mainEntity
+    if (url === origin + '/karya/') {
+      assert.deepEqual(
+        new Set(entity.itemListElement.map((item) => item.url)),
+        new Set(projectUrls),
+      )
+    } else {
+      assert.equal(entity.name, $('h1').text())
+      assert.equal(entity.image, image)
+      if (projectUrls.includes(url)) {
+        assert.equal(entity['@type'], 'CreativeWork')
+        assert.ok(
+          $('article p:not(.byline)').length >= 3,
+          'Missing project detail: ' + url,
+        )
+        for (const source of entity.sameAs)
+          assert.ok(
+            $('a')
+              .toArray()
+              .some((a) => a.attribs.href === source),
+          )
+      }
+    }
+  }
   assert.equal($('img:not([alt])').length, 0, 'Missing image alt: ' + url)
   $(
     'img[src], script[src], link[rel="icon"], link[rel="stylesheet"], link[rel="preload"]',
@@ -79,5 +160,7 @@ console.log(
   seen.size,
   'pages and',
   assets.size,
-  'local assets',
+  'local assets and',
+  previews.size,
+  'unique JPEG previews',
 )

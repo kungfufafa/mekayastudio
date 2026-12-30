@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mekayastudio-redirects",
+  "compatibility_date": "2026-12-17",
+  "main": "scripts/redirects.js",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Keep the canonical HTTPS site on the static asset Worker.
+  "routes": [
+    { "pattern": "www.mekayastudio.com", "custom_domain": true },
+    { "pattern": "http://mekayastudio.com/*", "zone_name": "mekayastudio.com" }
+  ]
+}
