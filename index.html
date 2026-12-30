@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>MekayaStudio — Desain &amp; Pengembangan Produk Digital</title>
-  <meta name="description" content="Mekaya adalah studio digital independen di Indonesia. Jelajahi website, aplikasi, dan catatan desain dari Apriansyah.">
+  <meta name="description" content="MekayaStudio adalah studio digital independen milik Apriansyah di Indonesia. Jelajahi proyek desain UI/UX, pengembangan web, aplikasi seluler, dan desktop.">
   <link rel="icon" href="./assets/mark.svg">
   <link rel="preload" as="font" href="./assets/fonts/GeneralSans-Variable.woff2" type="font/woff2" crossorigin>
-  <link rel="preload" as="font" href="./assets/fonts/InstrumentSerif-Italic.ttf" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" as="font" href="./assets/fonts/InstrumentSerif-Italic.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
   <script type="module" src="./main.js"></script>
 </head>
 <body id="atas">
@@ -47,12 +47,12 @@
     <section class="hero" aria-label="MekayaStudio">
       <div class="artwork">
         <a href="#studio" aria-label="Kenali Mekaya" class="key key-logo">
-          <img width="750" height="750" src="./assets/logo-key.webp" alt="">
+          <img width="750" height="750" src="./assets/logo-key.webp" alt="" srcset="./assets/sizes/logo-key-180.webp 180w, ./assets/sizes/logo-key-360.webp 360w, ./assets/logo-key.webp 750w" sizes="(max-width: 760px) 21vw, (max-width: 1000px) 17vw, min(16vw, 354px)">
           <svg aria-hidden="true" class="rays" width="67" height="57" viewBox="0 0 67 57" fill="none" stroke="#25231e" stroke-width="4" stroke-linecap="round"><path d="m8 48 23 3M18 13l22 21M55 2l4 21"/></svg>
           <span>Kenali Mekaya</span>
         </a>
         <a href="#demo" aria-label="Coba demo" class="key key-code">
-          <img width="750" height="750" src="./assets/code-key.webp" alt="">
+          <img width="750" height="750" src="./assets/code-key.webp" alt="" srcset="./assets/sizes/code-key-180.webp 180w, ./assets/sizes/code-key-360.webp 360w, ./assets/code-key.webp 750w" sizes="(max-width: 760px) 21vw, (max-width: 1000px) 17vw, min(16vw, 354px)">
           <svg aria-hidden="true" class="curl" width="128" height="84" viewBox="0 0 128 84" fill="none" stroke="#24231e" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"><path d="M3 10c9 19 38 32 61 24C87 24 78 5 66 9 41 17 63 60 119 69M106 49Q115 60 121 70L97 79"/></svg>
           <span>Coba demo</span>
         </a>
@@ -69,40 +69,40 @@
     <section id="karya" aria-label="Karya pilihan" aria-roledescription="karusel">
       <div class="gallery" tabindex="0" aria-label="Geser atau gunakan tombol panah untuk memilih karya">
         <div class="deck">
-          <button class="case" data-open="ontime" data-position="0" aria-haspopup="dialog" data-name="OnTime" data-summary="Presensi &amp; jadwal kerja" data-type="Seluler" aria-label="OnTime, aplikasi presensi dan jadwal kerja">
+          <a href="/karya/ontime/" draggable="false" class="case" data-open="ontime" data-position="0" aria-haspopup="dialog" data-name="OnTime" data-summary="Presensi &amp; jadwal kerja" data-type="Seluler" aria-label="OnTime, aplikasi presensi dan jadwal kerja">
             <span class="app-art ontime-art">
-              <span><img src="./assets/ontime-4.webp" alt="Jadwal kerja tim" draggable="false"></span>
-              <span><img src="./assets/ontime-2.webp" alt="Pengajuan cuti dan tukar shift" draggable="false"></span>
-              <span><img src="./assets/ontime-1.webp" alt="Presensi hari ini" fetchpriority="high" draggable="false"></span>
+              <span><img src="./assets/ontime-4.webp" alt="Jadwal kerja tim" draggable="false" srcset="./assets/sizes/ontime-4-300.webp 300w, ./assets/sizes/ontime-4-320.webp 320w, ./assets/sizes/ontime-4-480.webp 480w, ./assets/ontime-4.webp 700w" sizes="(max-width: 760px) 42vw, (max-width: 1000px) 27vw, min(23vw, 420px)"></span>
+              <span><img src="./assets/ontime-2.webp" alt="Pengajuan cuti dan tukar shift" draggable="false" srcset="./assets/sizes/ontime-2-300.webp 300w, ./assets/sizes/ontime-2-320.webp 320w, ./assets/sizes/ontime-2-480.webp 480w, ./assets/ontime-2.webp 700w" sizes="(max-width: 760px) 42vw, (max-width: 1000px) 27vw, min(23vw, 420px)"></span>
+              <span><img src="./assets/ontime-1.webp" alt="Presensi hari ini" fetchpriority="high" draggable="false" srcset="./assets/sizes/ontime-1-300.webp 300w, ./assets/sizes/ontime-1-380.webp 380w, ./assets/sizes/ontime-1-480.webp 480w, ./assets/ontime-1.webp 700w" sizes="(max-width: 760px) 50vw, (max-width: 1000px) 32vw, min(27.2vw, 500px)"></span>
             </span>
             <span class="open-icon"><svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></span>
-          </button>
-          <button class="case" data-open="tabler" data-position="1" aria-haspopup="dialog" data-name="Tabler" data-summary="Pengelola basis data" data-type="Desktop">
+          </a>
+          <a href="/karya/tabler/" draggable="false" class="case" data-open="tabler" data-position="1" aria-haspopup="dialog" data-name="Tabler" data-summary="Pengelola basis data" data-type="Desktop">
             <img src="./assets/tabler-slide.svg" width="1500" height="900" draggable="false" alt="Tabler, aplikasi desktop pengelola basis data">
             <span class="open-icon"><svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></span>
-          </button>
-          <button class="case" data-open="sam" aria-haspopup="dialog" data-name="SAM" data-summary="Kunjungan tim penjualan" data-type="Seluler" aria-label="SAM, Sales Assistant Mobile">
+          </a>
+          <a href="/karya/sam/" draggable="false" class="case" data-open="sam" aria-haspopup="dialog" data-name="SAM" data-summary="Kunjungan tim penjualan" data-type="Seluler" aria-label="SAM, Sales Assistant Mobile">
             <span class="app-art sam-art">
-              <span><img src="./assets/sam-1.webp" alt="Rencana kunjungan" draggable="false"></span>
-              <span><img src="./assets/sam-3.webp" alt="Peta dan laporan kunjungan outlet" draggable="false"></span>
+              <span><img src="./assets/sam-1.webp" alt="Rencana kunjungan" draggable="false" srcset="./assets/sizes/sam-1-300.webp 300w, ./assets/sizes/sam-1-480.webp 480w, ./assets/sam-1.webp 700w" sizes="(max-width: 760px) 53vw, min(31vw, 520px)" loading="lazy" decoding="async"></span>
+              <span><img src="./assets/sam-3.webp" alt="Peta dan laporan kunjungan outlet" draggable="false" srcset="./assets/sizes/sam-3-300.webp 300w, ./assets/sizes/sam-3-480.webp 480w, ./assets/sam-3.webp 700w" sizes="(max-width: 760px) 53vw, min(31vw, 520px)" loading="lazy" decoding="async"></span>
             </span>
             <span class="open-icon"><svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></span>
-          </button>
-          <button class="case" data-open="paraf" aria-haspopup="dialog" data-name="Paraf" data-summary="Tanda tangan digital" data-type="Web">
+          </a>
+          <a href="/karya/paraf/" draggable="false" class="case" data-open="paraf" aria-haspopup="dialog" data-name="Paraf" data-summary="Tanda tangan digital" data-type="Web">
             <img src="./assets/paraf-slide.svg" width="1500" height="900" draggable="false" alt="Paraf, aplikasi web tanda tangan digital">
             <span class="open-icon"><svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></span>
-          </button>
-          <button class="case" data-open="wecic" aria-haspopup="dialog" data-name="WeCIC" data-summary="Asisten kuliah" data-type="Seluler" aria-label="WeCIC, asisten kuliah">
+          </a>
+          <a href="/karya/wecic/" draggable="false" class="case" data-open="wecic" aria-haspopup="dialog" data-name="WeCIC" data-summary="Asisten kuliah" data-type="Seluler" aria-label="WeCIC, asisten kuliah">
             <span class="app-art wecic-art">
-              <span><img src="./assets/wecic-2.webp" alt="Tenggat tugas" draggable="false"></span>
-              <span><img src="./assets/wecic-5.webp" alt="Jadwal kuliah dan absensi" draggable="false"></span>
+              <span><img src="./assets/wecic-2.webp" alt="Tenggat tugas" draggable="false" srcset="./assets/sizes/wecic-2-300.webp 300w, ./assets/sizes/wecic-2-480.webp 480w, ./assets/wecic-2.webp 700w" sizes="(max-width: 760px) 53vw, min(31vw, 520px)" loading="lazy" decoding="async"></span>
+              <span><img src="./assets/wecic-5.webp" alt="Jadwal kuliah dan absensi" draggable="false" srcset="./assets/sizes/wecic-5-300.webp 300w, ./assets/sizes/wecic-5-480.webp 480w, ./assets/wecic-5.webp 700w" sizes="(max-width: 760px) 53vw, min(31vw, 520px)" loading="lazy" decoding="async"></span>
             </span>
             <span class="open-icon"><svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></span>
-          </button>
-          <button class="case" data-open="duwit" data-position="-1" aria-haspopup="dialog" data-name="Duwit" data-summary="Pencatat keuangan" data-type="Seluler">
+          </a>
+          <a href="/karya/duwit/" draggable="false" class="case" data-open="duwit" data-position="-1" aria-haspopup="dialog" data-name="Duwit" data-summary="Pencatat keuangan" data-type="Seluler">
             <img src="./assets/duwit-slide.svg" width="1500" height="900" draggable="false" alt="Duwit, aplikasi seluler untuk mencatat keuangan">
             <span class="open-icon"><svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></span>
-          </button>
+          </a>
         </div>
         <button class="round prev" aria-label="Karya sebelumnya"><svg class="icon left" aria-hidden="true"><use href="#arrow"/></svg></button>
         <button class="round next" aria-label="Karya berikutnya"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
@@ -124,54 +124,64 @@
             <button aria-pressed="false">Web</button>
             <button aria-pressed="false">Desktop</button>
             <button aria-pressed="false">Plugin &amp; API</button>
+            <button aria-pressed="false">Animasi</button>
           </div>
           <button class="round archive-close" type="button" aria-label="Tutup galeri">
             <svg class="icon" aria-hidden="true"><use href="#close-gallery"/></svg>
           </button>
         </div>
         <div class="work-list" data-layout="mixed">
-          <a href="https://github.com/oceanspacedev/oceanmall" data-type="Web">
+          <a href="https://www.instagram.com/kepalabantal.id/" data-slug="kepala-bantal" data-type="Animasi" data-platform="Instagram">
+            <span class="reel-covers">
+              <img src="./assets/karya/kepalabantal-pantai.jpg" srcset="./assets/sizes/kepalabantal-pantai-240.webp 240w, ./assets/karya/kepalabantal-pantai.jpg 360w" sizes="(max-width: 620px) 30vw, 17vw" width="360" height="640" loading="lazy" decoding="async" alt="">
+              <img src="./assets/karya/kepalabantal-hujan.jpg" srcset="./assets/sizes/kepalabantal-hujan-240.webp 240w, ./assets/karya/kepalabantal-hujan.jpg 360w" sizes="(max-width: 620px) 30vw, 17vw" width="360" height="640" loading="lazy" decoding="async" alt="">
+              <img src="./assets/karya/kepalabantal-kota.jpg" srcset="./assets/sizes/kepalabantal-kota-240.webp 240w, ./assets/karya/kepalabantal-kota.jpg 360w" sizes="(max-width: 620px) 30vw, 17vw" width="360" height="640" loading="lazy" decoding="async" alt="">
+            </span>
+            <strong>Kepala Bantal</strong><span>Animasi AI dari lagu pilihan penonton</span>
+          </a>
+          <a href="https://github.com/oceanspacedev/oceanmall" data-slug="oceanmall" data-type="Web">
             <img src="./assets/karya/oceanmall.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>OceanMall</strong><span>Toko online dan pengelolaan pesanan</span>
           </a>
-          <a href="https://github.com/oceanspacedev/wms-web" data-type="Web">
+          <a href="https://github.com/oceanspacedev/wms-web" data-slug="wms" data-type="Web">
             <img src="./assets/karya/wms.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>WMS</strong><span>Gudang dan distribusi Complete Selular</span>
           </a>
-          <a href="https://github.com/oceanspacedev/helpdesk-web" data-type="Web">
+          <a href="https://github.com/oceanspacedev/helpdesk-web" data-slug="helpdesk" data-type="Web">
             <img src="./assets/karya/helpdesk.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>Helpdesk</strong><span>Pelaporan dan penugasan tiket dukungan</span>
           </a>
-          <a href="https://github.com/oceanspacedev/oceanspace" data-type="Web">
+          <a href="https://github.com/oceanspacedev/oceanspace" data-slug="ocean-space" data-type="Web">
             <img src="./assets/karya/ocean-space.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>Ocean Space</strong><span>Situs profil grup Ocean Space</span>
           </a>
-          <a href="https://github.com/oceanspacedev/lms-web" data-type="Web">
+          <a href="https://github.com/oceanspacedev/lms-web" data-slug="lms" data-type="Web">
             <img src="./assets/karya/lms.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>LMS</strong><span>Arsip dokumen legal perusahaan</span>
           </a>
-          <a href="https://github.com/oceanspacedev/unboxing" data-type="Web">
+          <a href="https://github.com/oceanspacedev/unboxing" data-slug="unboxing" data-type="Web">
             <img src="./assets/karya/unboxing.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>Unboxing.id</strong><span>Desain ulang situs dan katalog produk</span>
           </a>
-          <a href="https://github.com/kungfufafa/krsan" data-type="Web">
+          <a href="https://github.com/kungfufafa/krsan" data-slug="krsan" data-type="Web">
             <img src="./assets/karya/krsan.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>KRSan</strong><span>Simulasi pemilihan mata kuliah dari D3 ke S1</span>
           </a>
-          <a href="https://github.com/kungfufafa/filament-document" data-type="Web">
+          <a href="https://github.com/kungfufafa/filament-document" data-slug="filament-document" data-type="Web">
             <img src="./assets/karya/filament-document.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>Filament Document</strong><span>Panel admin dan API pengelolaan dokumen</span>
           </a>
-          <a href="https://github.com/kungfufafa/filament-ai-assistant" data-type="Plugin &amp; API">
+          <a href="https://github.com/kungfufafa/filament-ai-assistant" data-slug="filament-ai-assistant" data-type="Plugin &amp; API">
             <img src="./assets/karya/filament-ai.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>Filament AI Assistant</strong><span>Plugin asisten AI untuk Laravel dan Filament</span>
           </a>
-          <a href="https://github.com/kungfufafa/wag-hub" data-type="Plugin &amp; API">
+          <a href="https://github.com/kungfufafa/wag-hub" data-slug="wag-hub" data-type="Plugin &amp; API">
             <img src="./assets/karya/wag-hub.webp" width="1200" height="720" loading="lazy" decoding="async" alt="">
             <strong>WAG Hub</strong><span>Integrasi pesan WhatsApp untuk beberapa aplikasi</span>
           </a>
         </div>
         <div class="archive-foot">
+          <a href="/karya/" class="text-link">Indeks proyek ↗</a>
           <div>GitHub <a href="https://github.com/kungfufafa" target="_blank" rel="noopener">kungfufafa ↗</a> <a href="https://github.com/orgs/oceanspacedev/repositories" target="_blank" rel="noopener">oceanspacedev ↗</a></div>
           <button class="text-link" type="button">Tutup galeri <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></button>
         </div>
@@ -214,21 +224,21 @@
         <button class="text-link" data-brief aria-haspopup="dialog">Diskusikan proyek <svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></button>
       </div>
       <div class="services">
-        <button class="skill design" data-open="desain" aria-haspopup="dialog">
-          <span class="picture"><img src="./assets/layanan-desain.webp" width="900" height="721" alt=""></span>
+        <a href="/layanan/desain-ui-ux/" class="skill design" data-open="desain" aria-haspopup="dialog">
+          <span class="picture"><img src="./assets/layanan-desain.webp" width="900" height="721" alt="" srcset="./assets/sizes/layanan-desain-320.webp 320w, ./assets/sizes/layanan-desain-400.webp 400w, ./assets/sizes/layanan-desain-520.webp 520w, ./assets/layanan-desain.webp 900w" sizes="(max-width: 760px) 52vw, min(21vw, 372px)" loading="lazy" decoding="async"></span>
           <span class="skill-title">Desain UI/UX <i aria-hidden="true"></i></span>
           <span class="explain">Dari sketsa alur pengguna sampai prototipe yang bisa langsung diuji.</span>
-        </button>
-        <button class="skill web" data-open="web" aria-haspopup="dialog">
-          <span class="picture"><img src="./assets/layanan-web.webp" width="900" height="721" alt=""></span>
+        </a>
+        <a href="/layanan/pengembangan-web/" class="skill web" data-open="web" aria-haspopup="dialog">
+          <span class="picture"><img src="./assets/layanan-web.webp" width="900" height="721" alt="" srcset="./assets/sizes/layanan-web-320.webp 320w, ./assets/sizes/layanan-web-400.webp 400w, ./assets/sizes/layanan-web-520.webp 520w, ./assets/layanan-web.webp 900w" sizes="(max-width: 760px) 52vw, min(21vw, 372px)" loading="lazy" decoding="async"></span>
           <span class="skill-title">Pengembangan web <i aria-hidden="true"></i></span>
           <span class="explain">Situs untuk memperkenalkan bisnismu dan aplikasi web untuk kerja tim.</span>
-        </button>
-        <button class="skill apps" data-open="aplikasi" aria-haspopup="dialog">
-          <span class="picture"><img src="./assets/layanan-aplikasi.webp" width="900" height="721" alt=""></span>
+        </a>
+        <a href="/layanan/aplikasi-seluler-dan-desktop/" class="skill apps" data-open="aplikasi" aria-haspopup="dialog">
+          <span class="picture"><img src="./assets/layanan-aplikasi.webp" width="900" height="721" alt="" srcset="./assets/sizes/layanan-aplikasi-320.webp 320w, ./assets/sizes/layanan-aplikasi-400.webp 400w, ./assets/sizes/layanan-aplikasi-520.webp 520w, ./assets/layanan-aplikasi.webp 900w" sizes="(max-width: 760px) 52vw, min(21vw, 372px)" loading="lazy" decoding="async"></span>
           <span class="skill-title">Aplikasi seluler &amp; desktop <i aria-hidden="true"></i></span>
           <span class="explain">Aplikasi untuk ponsel dan komputer, termasuk yang bekerja tanpa internet.</span>
-        </button>
+        </a>
       </div>
     </section>
 
@@ -236,7 +246,7 @@
       <div class="studio-inner wrap">
         <div class="studio-copy">
           <h2 id="studio-title">Di balik <br><em>Mekaya.</em></h2>
-          <p>Halo, aku Apriansyah. Di MekayaStudio, aku merancang antarmuka dan menulis kode untuk proyek klien dan produkku sendiri.</p>
+          <p>Halo, aku <a href="http://apriansyah.rizqis.com/" target="_blank" rel="noopener">Apriansyah</a>. Aku bekerja langsung dengan tim klien untuk memecahkan masalah di lapangan lewat teknologi. Aku juga membangun produk sendiri.</p>
           <p>Coba perhatikan logo Mekaya. Dari enam huruf di namanya, ada lima bentuk berbeda yang kusatukan dalam satu simbol.</p>
           <div class="studio-links">
             <button class="pill story" data-open="nama" aria-haspopup="dialog">Cerita di balik nama <svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></button>
@@ -248,7 +258,7 @@
             <span class="measure mono" aria-live="polite">Mekaya</span>
             <span class="registration" aria-hidden="true"></span>
             <div class="mark-play">
-              <img class="sculpture" src="./assets/solid.webp" width="800" height="800" alt="Monogram tiga dimensi Mekaya">
+              <img class="sculpture" src="./assets/sizes/solid-960.webp" width="960" height="960" alt="Monogram tiga dimensi Mekaya" srcset="./assets/sizes/solid-400.webp 400w, ./assets/sizes/solid-480.webp 480w, ./assets/sizes/solid-580.webp 580w, ./assets/sizes/solid-640.webp 640w, ./assets/sizes/solid-960.webp 960w" sizes="(max-width: 760px) min(76vw, 390px), min(34vw, 620px)" loading="lazy" decoding="async">
               <div class="diagram">
                 <img src="./assets/mark.svg" width="343" height="376" alt="Bentuk huruf dalam simbol Mekaya">
                 <svg aria-hidden="true" viewBox="0 0 343.21 376"><path id="letter-path" stroke="currentColor" stroke-width="63" fill="none" d="M22.27 320.94 155.21 188 288.15 320.94 M155.21 188V376"/></svg>
@@ -273,32 +283,32 @@
         </div>
       </div>
       <div class="notes">
-        <button data-open="nama" aria-haspopup="dialog" aria-label="Baca Di Balik Nama Mekaya">
-          <span class="cover identity" aria-hidden="true"><img src="./Di Balik Nama Mekaya.png" alt="" width="1080" height="1350"></span>
+        <a href="/catatan/di-balik-nama-mekaya/" data-open="nama" aria-haspopup="dialog" aria-label="Baca Di Balik Nama Mekaya">
+          <span class="cover identity" aria-hidden="true"><img src="./assets/sizes/di-balik-nama-mekaya-1080.webp" alt="" width="1080" height="1350" srcset="./assets/sizes/di-balik-nama-mekaya-400.webp 400w, ./assets/sizes/di-balik-nama-mekaya-480.webp 480w, ./assets/sizes/di-balik-nama-mekaya-760.webp 760w, ./assets/sizes/di-balik-nama-mekaya-1080.webp 1080w" sizes="(max-width: 760px) min(75vw, 420px), min(29vw, 510px)" loading="lazy" decoding="async"></span>
           <span class="note-meta">Identitas <svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></span>
           <span class="note-summary">Lima bentuk huruf dalam satu simbol.</span>
-        </button>
-        <button data-open="offline" aria-haspopup="dialog" aria-label="Baca Kenapa Duwit bisa dipakai tanpa internet?">
+        </a>
+        <a href="/catatan/duwit-tanpa-internet/" data-open="offline" aria-haspopup="dialog" aria-label="Baca Kenapa Duwit bisa dipakai tanpa internet?">
           <span class="cover finance" aria-hidden="true">
             <span class="note-brand"><img src="./assets/mekaya-ink.svg" alt="">Studio Notes　/　02</span>
             <span class="cover-title">Pakai Duwit<br>tanpa <em>internet?</em></span>
-            <img class="duwit-art" src="./assets/ponsel.svg" alt="">
+            <img class="duwit-art" loading="lazy" src="./assets/ponsel.svg" alt="">
             <svg class="note-arrow icon" aria-hidden="true"><use href="#arrow"/></svg>
           </span>
           <span class="note-meta">Produk <svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></span>
           <span class="note-summary">Apa yang terjadi saat sinyal hilang?</span>
-        </button>
-        <button data-open="keyboard" aria-haspopup="dialog" aria-label="Baca Merancang aplikasi untuk pengguna keyboard">
+        </a>
+        <a href="/catatan/merancang-aplikasi-untuk-keyboard/" data-open="keyboard" aria-haspopup="dialog" aria-label="Baca Merancang aplikasi untuk pengguna keyboard">
           <span class="cover shortcuts" aria-hidden="true">
             <span class="note-brand"><img src="./assets/mekaya-paper.svg" alt="">Studio Notes　/　03</span>
-            <img class="cmd" src="./assets/command.webp" alt="">
-            <img class="kbd" src="./assets/k-key.webp" alt="">
+            <img class="cmd" src="./assets/command.webp" alt="" srcset="./assets/sizes/command-200.webp 200w, ./assets/sizes/command-380.webp 380w, ./assets/command.webp 600w" sizes="(max-width: 760px) 22vw, min(15vw, 293px)" loading="lazy" decoding="async">
+            <img class="kbd" src="./assets/k-key.webp" alt="" srcset="./assets/sizes/k-key-200.webp 200w, ./assets/sizes/k-key-380.webp 380w, ./assets/k-key.webp 600w" sizes="(max-width: 760px) 22vw, min(12vw, 210px)" loading="lazy" decoding="async">
             <span class="cover-title">Desain untuk<br>pengguna<br><em>keyboard.</em></span>
             <svg class="note-arrow icon" aria-hidden="true"><use href="#arrow"/></svg>
           </span>
           <span class="note-meta">Desain <svg class="icon" aria-hidden="true"><use href="#north-east"/></svg></span>
           <span class="note-summary">Menguji alur kerja tanpa mouse.</span>
-        </button>
+        </a>
       </div>
     </section>
 
@@ -334,7 +344,7 @@
   <footer id="kontak">
     <div class="footer-body">
       <div class="artwork" aria-hidden="true">
-        <div class="key"><img src="./assets/command.webp" width="600" height="600" alt=""></div>
+        <div class="key"><img src="./assets/command.webp" width="600" height="600" alt="" srcset="./assets/sizes/command-200.webp 200w, ./assets/sizes/command-380.webp 380w, ./assets/command.webp 600w" sizes="(max-width: 760px) 22vw, min(15vw, 293px)" loading="lazy" decoding="async"></div>
       </div>
       <div class="pitch">
         <h2>Ada ide?<br>Mari <em>ngobrol.</em></h2>
@@ -347,7 +357,7 @@
         </div>
       </div>
       <a class="enter-key" href="mailto:developer@mekayastudio.com" aria-label="Tulis email ke MekayaStudio">
-        <img src="./assets/enter.webp" alt="" width="1200" height="1200">
+        <img src="./assets/enter.webp" alt="" width="1200" height="1200" srcset="./assets/sizes/enter-200.webp 200w, ./assets/sizes/enter-480.webp 480w, ./assets/enter.webp 1200w" sizes="(max-width: 760px) 22vw, 21vw" loading="lazy" decoding="async">
       </a>
     </div>
     <div class="wrap bottom">
@@ -355,7 +365,7 @@
         <a href="#atas" class="wordmark" aria-label="MekayaStudio, beranda"><img src="./assets/mekaya-ink.svg" width="183" height="49" alt="Mekaya"></a>
         <span>© <span id="year">2026</span> MekayaStudio</span>
       </div>
-      <div class="foot-nav"><a href="#karya">Karya</a><a href="#demo">Demo</a><a href="#layanan">Layanan</a><a href="#studio">Studio</a><a href="#catatan">Catatan</a></div>
+      <div class="foot-nav"><a href="/karya/">Karya</a><a href="#demo">Demo</a><a href="#layanan">Layanan</a><a href="#studio">Studio</a><a href="#catatan">Catatan</a></div>
       <a href="#atas" class="to-top">Kembali ke atas <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </footer>
@@ -504,7 +514,7 @@
   </template>
   <template id="nama">
     <small class="mono">Catatan 01 / Identitas</small><h2>Di balik nama <em>Mekaya.</em></h2>
-    <img class="note-cover" src="./Di Balik Nama Mekaya.png" width="1080" height="1350" alt="Cover Di Balik Nama Mekaya, lima huruf satu simbol">
+    <img class="note-cover" src="./assets/sizes/di-balik-nama-mekaya-1080.webp" width="1080" height="1350" alt="Cover Di Balik Nama Mekaya, lima huruf satu simbol" srcset="./assets/sizes/di-balik-nama-mekaya-400.webp 400w, ./assets/sizes/di-balik-nama-mekaya-480.webp 480w, ./assets/sizes/di-balik-nama-mekaya-760.webp 760w, ./assets/sizes/di-balik-nama-mekaya-1080.webp 1080w" sizes="350px" loading="lazy" decoding="async">
     <p>Coba baca nama Mekaya pelan-pelan. Ada enam huruf, tetapi A muncul dua kali. Itu menyisakan lima bentuk untuk dimainkan.</p>
     <h3>Satu garis, beberapa peran</h3>
     <p>Huruf K mungkin paling mudah ditemukan. Ada satu batang tegak dan dua garis diagonal. Sekarang tutup bagian atas batang itu. Dua diagonal di bawah membentuk atap untuk huruf A. Tambahkan garis tengah ke bawah, lalu bentuknya bisa dibaca sebagai M.</p>

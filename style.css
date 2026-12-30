@@ -6,14 +6,14 @@
 }
 @font-face {
   font-family: 'Instrument Serif';
-  src: url('./assets/fonts/InstrumentSerif-Italic.ttf') format('truetype');
+  src: url('./assets/fonts/InstrumentSerif-Italic.woff2') format('woff2');
   font-style: italic;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'IBM Plex Mono';
-  src: url('./assets/fonts/IBMPlexMono-Medium.ttf') format('truetype');
+  src: url('./assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
@@ -289,7 +289,7 @@ em {
 }
 .play:hover,
 .text-link:hover,
-.notes button:hover .note-meta svg {
+.notes [data-open]:hover .note-meta svg {
   color: var(--color);
 }
 .artwork {
@@ -362,6 +362,7 @@ em {
   scroll-margin-top: 6vh;
 }
 .gallery {
+  --arrow-inset: max(28px, (100% - var(--card) - var(--gap)) / 2);
   position: relative;
   overflow: hidden;
   overflow: clip;
@@ -461,10 +462,10 @@ em {
   background: var(--ink);
 }
 .prev {
-  left: calc(50% - var(--card) / 2 - var(--gap) / 2);
+  left: var(--arrow-inset);
 }
 .next {
-  left: calc(50% + var(--card) / 2 + var(--gap) / 2);
+  left: calc(100% - var(--arrow-inset));
 }
 .caption {
   width: var(--card);
@@ -503,7 +504,7 @@ em {
 }
 .progress {
   gap: 13px;
-  color: #797975;
+  color: #686864;
   margin-left: auto;
 }
 .progress i {
@@ -553,7 +554,7 @@ em {
   }
   .nav-row {
     height: 74px;
-    gap: 18px;
+    gap: 8px;
   }
   .wordmark img {
     width: 111px;
@@ -568,9 +569,9 @@ em {
     display: grid;
     align-content: center;
     justify-content: center;
-    width: 40px;
+    flex: 0 0 40px;
     height: 44px;
-    margin-inline: -8px;
+    margin-right: -8px;
     gap: 6px;
   }
   #menu i {
@@ -696,9 +697,6 @@ em {
   }
 }
 @media (max-width: 375px) {
-  .nav-row {
-    gap: 13px;
-  }
   .wordmark img {
     width: 99px;
   }
@@ -992,7 +990,7 @@ em {
   .work-list[data-layout='triples'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  /* Each group of eight opens with two wide covers, then two rows of three. */
+  /* Alternate rows of two wide covers and three smaller covers. */
   .work-list[data-layout='mixed'] {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -1000,7 +998,7 @@ em {
     grid-column: span 2;
   }
   .work-list[data-layout='mixed']
-    > :is(:nth-child(8n + 1), :nth-child(8n + 2)) {
+    > :is(:nth-child(5n + 1), :nth-child(5n + 2)) {
     grid-column: span 3;
   }
 }
@@ -1021,6 +1019,16 @@ em {
   object-fit: cover;
   pointer-events: none;
   transition: scale 0.65s var(--ease);
+}
+.reel-covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 100%;
+}
+.reel-covers img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .work-list strong {
   font-weight: 540;
@@ -1082,6 +1090,42 @@ em {
   .work-list > :hover .icon {
     color: white;
     background: var(--ink);
+  }
+}
+.work-list[data-layout='single'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 761px) {
+  .work-list[data-layout='single'] > :not([hidden]) {
+    grid-template-columns: 55% minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: clamp(22px, 3vw, 56px);
+    font-size: clamp(16px, 1.4vw, 22px);
+  }
+  .work-list[data-layout='single'] .work-thumb {
+    grid-area: 1/1/4/2;
+    margin: 0;
+  }
+  .work-list[data-layout='single'] strong {
+    grid-area: 2/2;
+    font-size: clamp(30px, 3.5vw, 64px);
+  }
+  .work-list[data-layout='single'] strong + span {
+    grid-area: 3/2;
+    text-wrap: balance;
+  }
+  .work-list[data-layout='single'] small {
+    grid-area: 1/2;
+    align-self: end;
+    position: static;
+    padding: 0 0 0.75em;
+    color: var(--action);
+    opacity: 1;
+    translate: none;
+  }
+  .work-list[data-layout='single'] .icon {
+    grid-area: 2/3;
+    align-self: center;
   }
 }
 .archive-foot,
@@ -1181,6 +1225,19 @@ em {
     padding-inline: 0.55em;
     font-size: clamp(12px, 3.4vw, 14px);
     min-height: 40px;
+  }
+}
+
+@media (max-width: 500px) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .filters button {
+    text-align: center;
+    padding-inline: 0.25em;
+    font-size: clamp(13px, 3.5vw, 14px);
   }
 }
 
@@ -1421,7 +1478,7 @@ article > .text-link {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url('./assets/grain.png');
+  background: url('./assets/grain.webp');
   opacity: 0.095;
 }
 .studio:after {
@@ -1464,6 +1521,10 @@ article > .text-link {
   max-width: 25.5em;
   line-height: 1.52;
   text-wrap: pretty;
+}
+.studio-copy p a {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 .studio-copy p + p {
   margin-top: 0.9em;
@@ -1633,7 +1694,7 @@ article > .text-link {
 .note-tools {
   display: none;
 }
-.notes button {
+.notes [data-open] {
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1754,16 +1815,16 @@ article > .text-link {
   height: 1em;
 }
 @media (hover: hover) {
-  .notes button:hover .cover {
+  .notes [data-open]:hover .cover {
     transform: translateY(-7px);
   }
-  .notes button:hover .cmd {
+  .notes [data-open]:hover .cmd {
     transform: rotate(-8deg);
   }
-  .notes button:hover .kbd {
+  .notes [data-open]:hover .kbd {
     transform: rotate(13deg);
   }
-  .notes button:hover .duwit-art {
+  .notes [data-open]:hover .duwit-art {
     transform: rotate(-13deg) translateY(-3%);
   }
 }
@@ -2097,15 +2158,15 @@ article > .text-link {
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
-  .notes button {
+  .notes [data-open] {
     flex: 0 0 min(75vw, 420px);
     scroll-snap-align: start;
   }
-  .notes button:focus-visible {
+  .notes [data-open]:focus-visible {
     outline-offset: -4px;
     border-radius: 16px;
   }
-  .notes button:hover .cover {
+  .notes [data-open]:hover .cover {
     transform: none;
   }
   .note-meta {
@@ -2590,9 +2651,6 @@ article p {
     margin-left: auto;
     gap: 3px;
   }
-  .nav-row {
-    gap: 10px;
-  }
   .hero .key span {
     display: none;
   }
@@ -2605,7 +2663,7 @@ article p {
     gap: 6px;
   }
   .nav-tools {
-    gap: 0;
+    gap: 2px;
   }
   .nav-tools .contact {
     padding-inline: 0.82em;
@@ -2616,6 +2674,15 @@ article p {
   }
   .foot-nav {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 359px) {
+  .nav-row .wordmark img {
+    width: 88px;
+  }
+  .nav-tools .contact .icon {
+    display: none;
   }
 }
 
@@ -2734,7 +2801,7 @@ article p {
 }
 #tryout:after {
   inset: 0;
-  background: url('./assets/grain.png');
+  background: url('./assets/grain.webp');
   opacity: 0.11;
   mix-blend-mode: soft-light;
 }
@@ -3113,6 +3180,7 @@ article p {
   color: #f6f4ec;
   border: 0;
 }
+.studio-copy p a:hover,
 .studio-links .text-link:hover {
   color: #ff8a82;
 }
@@ -3518,4 +3586,297 @@ article p {
       clip-path: inset(0);
     }
   }
+}
+
+/* Interactive motion
+   main.js follows the pointer, presses and scrolling and writes plain numbers
+   into custom properties; the rules below decide what each number moves.
+   Colour, type and layout stay as they are above. */
+.dots {
+  position: absolute;
+  pointer-events: none;
+}
+.hero .key.held span {
+  opacity: 0;
+}
+/* A key in the hand travels over the headline, not under it. */
+.hero:has(.adrift) .artwork,
+.footer-body:has(.adrift) .artwork,
+.enter-key.adrift {
+  z-index: 2;
+}
+.letters button:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #393839,
+    0 3px 4px #000c;
+}
+.letters button[aria-pressed='true']:active {
+  box-shadow:
+    0 1px 0 #b3aeab,
+    0 3px 4px #0009;
+}
+.skill:active .picture img {
+  transform: scale(0.95);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Keys lean toward the pointer, and a thrown key springs home. */
+  .key,
+  .enter-key {
+    --depth: 16px;
+    translate: calc(var(--px, 0) * var(--depth) + var(--dx, 0px))
+      calc(var(--py, 0) * var(--depth) + var(--dy, 0px));
+    rotate: var(--lean, 0deg);
+  }
+  .key-code,
+  .enter-key {
+    --depth: 26px;
+  }
+  .loose {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .footer-body .key.loose {
+    pointer-events: auto;
+    cursor: grab;
+  }
+  .loose.held,
+  .footer-body .key.held {
+    cursor: grabbing;
+  }
+  .key img {
+    transition: scale 0.3s var(--ease);
+  }
+  .footer-body .key.held img {
+    scale: 0.94;
+  }
+  .enter-key.held img {
+    transform: translateY(2%) scale(0.97);
+  }
+  @media (hover: none) {
+    .hero .key.held img {
+      scale: 0.93;
+    }
+  }
+  /* The dotted marks sit further back, so they drift the other way. */
+  .artwork:before,
+  .artwork:after,
+  .artwork > .dots {
+    translate: calc(var(--px, 0) * -9px) calc(var(--py, 0) * -9px);
+  }
+  .picture img {
+    translate: calc(var(--sx, 0) * 3%) calc(var(--sy, 0) * 3%);
+    rotate: calc(var(--sx, 0) * 4deg);
+  }
+  .picture:before,
+  .picture > .dots {
+    translate: calc(var(--sx, 0) * -3%) calc(var(--sy, 0) * -3%);
+  }
+  .sculpture,
+  .diagram {
+    translate: calc(var(--sx, 0) * 2.4%) calc(var(--sy, 0) * 2.4%);
+    rotate: calc(var(--sx, 0) * 4deg);
+  }
+  .mark-stage:before,
+  .mark-stage > .dots {
+    translate: calc(var(--sx, 0) * -12px) calc(var(--sy, 0) * -12px);
+  }
+
+  /* Pen strokes and italic words are written in, left to right. */
+  h1 em {
+    animation: write 0.7s var(--ease) 0.3s backwards;
+  }
+  .hero .key {
+    animation: pop-up 0.68s var(--ease) backwards;
+  }
+  .hero .key-code {
+    animation-delay: 90ms;
+  }
+  .hero .key:is(:hover, :focus-visible) .curl {
+    animation: circle-idea 0.5s var(--ease);
+  }
+  .hero .key:is(:hover, :focus-visible) .rays path {
+    animation: spark 0.4s var(--ease);
+  }
+  @keyframes write {
+    from {
+      clip-path: inset(-0.4em 105% -0.4em -0.2em);
+    }
+    to {
+      clip-path: inset(-0.4em -0.3em -0.4em -0.2em);
+    }
+  }
+  /* Each ray is its own subpath, so one dash longer than the longest ray
+     grows all three outward from the key. */
+  @keyframes spark {
+    from {
+      stroke-dasharray: 31;
+      stroke-dashoffset: -30.5;
+    }
+    to {
+      stroke-dasharray: 31;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes sketch {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  /* Bars grow one after another. */
+  .chart i {
+    animation-delay: calc(var(--i, 0) * 45ms);
+    animation-fill-mode: backwards;
+  }
+}
+
+/* Anything main.js marks with .reveal starts below the fold and waits there
+   until it scrolls into view. Nothing waits in print or with reduced motion. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :is(h2, .notes).reveal:not(.in-view) em {
+    clip-path: inset(-0.4em 105% -0.4em -0.2em);
+  }
+  :is(h2, .notes).in-view em {
+    animation: write 0.7s var(--ease) backwards;
+  }
+  .notes.in-view em {
+    animation-delay: calc(var(--i, 0) * 90ms + 0.3s);
+  }
+  .reveal:not(.in-view) .underline {
+    animation: none;
+  }
+  .reveal.in-view .underline {
+    animation: circle-idea 0.6s var(--ease) 0.4s backwards;
+  }
+  #tryout.reveal:not(.in-view) :is(.scene, .chart i) {
+    animation-play-state: paused;
+  }
+  :is(.notes, .letters).reveal:not(.in-view) > *,
+  .prompt.reveal:not(.in-view) {
+    opacity: 0;
+  }
+  .notes.in-view > * {
+    animation: enter 0.65s var(--ease) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  .letters.in-view > * {
+    animation: enter 0.5s var(--ease) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms);
+  }
+  .prompt.in-view {
+    animation: enter 0.5s var(--ease) 0.35s backwards;
+  }
+  .prompt.in-view svg {
+    animation: sketch 0.5s var(--ease) 0.7s backwards;
+  }
+  .mark-stage.in-view .sculpture,
+  .footer-body.in-view :is(.key, .enter-key) {
+    animation: pop-up 0.68s var(--ease) backwards;
+  }
+  .footer-body.in-view .enter-key {
+    animation-delay: 90ms;
+  }
+}
+
+/* An answer opens and closes at its own height where the browser can
+   animate to auto; elsewhere it keeps snapping open as before. */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .answers {
+      interpolate-size: allow-keywords;
+    }
+    .answers details::details-content {
+      block-size: 0;
+      clip-path: inset(-1em 0 0);
+      transition:
+        block-size 0.45s var(--ease),
+        content-visibility 0.45s allow-discrete;
+    }
+    .answers details[open]::details-content {
+      block-size: auto;
+    }
+    /* Margins would collapse through the animated box and make it jump. */
+    .answers p {
+      position: relative;
+      top: -0.35em;
+      margin-block: 0;
+      padding-bottom: 1.3em;
+    }
+  }
+}
+
+/* Permanent, shareable versions of the gallery and reader. */
+.publication {
+  width: min(88%, 1280px);
+  margin-inline: auto;
+}
+.publication header,
+.publication footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding-block: clamp(20px, 3.2vw, 44px);
+  border-bottom: 1px solid var(--line);
+}
+.publication footer {
+  border-top: 1px solid var(--line);
+  border-bottom: none;
+  flex-wrap: wrap;
+  font-size: clamp(14px, 1.2vw, 18px);
+}
+.publication main {
+  padding-block: clamp(36px, 5vw, 80px);
+}
+.publication article {
+  max-width: 750px;
+  margin-inline: auto;
+}
+.publication h1 {
+  margin: 0 0 0.6em;
+  font-size: clamp(38px, 6vw, 76px);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.publication article h2 {
+  font-size: clamp(24px, 2.3vw, 32px);
+  margin: 1.4em 0 0;
+}
+.publication .section-link {
+  display: inline-block;
+  color: var(--action);
+  margin-bottom: 1.5em;
+  font-weight: 550;
+}
+.publication .byline {
+  font-size: 1em;
+  margin: -0.6em 0 1.5em;
+}
+.publication article .work-thumb {
+  margin-bottom: 2em;
+}
+.publication .more {
+  display: grid;
+  margin-top: 3em;
+}
+.publication .more a {
+  border-top: 1px solid var(--line);
+  padding-block: 1em;
+  font-size: clamp(18px, 2vw, 23px);
+  font-weight: 500;
+}
+.publication .work-list strong {
+  grid-column: 1/-1;
+}
+.publication .more a:hover,
+.publication footer a:hover,
+.publication .work-list a:hover strong {
+  color: var(--action);
+}
+.publication .text-link {
+  max-width: 100%;
 }

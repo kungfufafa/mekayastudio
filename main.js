@@ -31,10 +31,18 @@ matchMedia('(min-width: 761px)').addEventListener('change', () =>
 )
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const ease = 'cubic-bezier(.21,.77,.2,1)'
 const reader = $('#reader')
 const article = $('article')
+function useDialog(event) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false
+  event.preventDefault()
+  return true
+}
 for (const opener of all('[data-open]:not(.case)')) {
-  opener.addEventListener('click', () => openDetail(opener.dataset.open))
+  opener.addEventListener('click', (event) => {
+    if (!opener.href || useDialog(event)) openDetail(opener.dataset.open)
+  })
 }
 function openDetail(id) {
   article.replaceChildren(document.getElementById(id).content.cloneNode(true))
@@ -129,7 +137,7 @@ if ('IntersectionObserver' in window && !reduced.matches) {
 
 // Mobile journal controls track the closest cover, including after a swipe.
 const notes = $('.notes')
-const posts = all('.notes button')
+const posts = all('.notes [data-open]')
 const previousNote = $('.before-note'),
   nextNote = $('.after-note')
 function activePost() {
@@ -194,7 +202,7 @@ let current = 0,
   drag = null,
   ignoreClick = false
 const positionOf = (delta) => (current + delta + cases.length) % cases.length
-function arrange() {
+function arrange(step = 0) {
   cases.forEach((card, index) => {
     let distance = (index - current + cases.length) % cases.length
     if (distance > cases.length / 2) distance -= cases.length
@@ -210,6 +218,21 @@ function arrange() {
   link.querySelector('span').dataset.type = project.type
   $('.serial').textContent = number(current + 1)
   $('.progress').style.setProperty('--slot', current * 100 + '%')
+  if (!step || reduced.matches) return
+  // The label arrives from the side the cards came from, and the count ticks.
+  const side = Math.sign(step)
+  for (const [part, from] of [
+    [link.querySelector('strong'), side * 16 + 'px 0'],
+    [link.querySelector('span'), side * 16 + 'px 0'],
+    [$('.serial'), '0 ' + side * 70 + '%'],
+  ])
+    part.animate(
+      [
+        { opacity: 0, translate: from },
+        { opacity: 1, translate: '0 0' },
+      ],
+      { duration: 420, easing: ease },
+    )
 }
 function stride() {
   return (
@@ -225,7 +248,7 @@ function advance(direction, offset = 0) {
     const refocus = cases.includes(document.activeElement)
     current = positionOf(direction)
     deck.style.transform = ''
-    arrange()
+    arrange(direction)
     if (refocus) cases[current].focus({ preventScroll: true })
     moving = false
   }
@@ -252,6 +275,7 @@ gallery.addEventListener('keydown', (e) => {
 })
 cases.forEach((card) =>
   card.addEventListener('click', (event) => {
+    if (!useDialog(event)) return
     if (moving || (ignoreClick && event.detail)) return
     const step = Number(card.dataset.position)
     if (step) advance(step)
@@ -318,7 +342,10 @@ for (const entry of entries) {
   if (entry.href) {
     entry.target = '_blank'
     entry.rel = 'noopener'
-    source.textContent = 'GitHub · ' + entry.pathname.split('/')[1]
+    const account = entry.pathname.split('/')[1]
+    source.textContent = entry.dataset.platform
+      ? entry.dataset.platform + ' · @' + account
+      : 'GitHub · ' + account
   } else {
     source.textContent = 'Lihat detail'
   }
@@ -332,12 +359,10 @@ filters.forEach((filter, index) => {
       item.setAttribute('aria-pressed', item === filter)
     for (const entry of entries)
       entry.hidden = index !== 0 && entry.dataset.type !== filter.textContent
-    list.dataset.layout =
-      index === 0
-        ? 'mixed'
-        : entries.filter((entry) => !entry.hidden).length <= 4
-          ? 'pairs'
-          : 'triples'
+    const count = entries.filter((entry) => !entry.hidden).length
+    if (index === 0) list.dataset.layout = 'mixed'
+    else if (count === 1) list.dataset.layout = 'single'
+    else list.dataset.layout = count <= 4 ? 'pairs' : 'triples'
     if (scrolled)
       archive.scrollIntoView({ block: 'start', behavior: 'instant' })
   }
@@ -411,6 +436,7 @@ function makeDemo(id) {
     days.forEach((day, i) => {
       const b = document.createElement('button')
       b.style.setProperty('--fraction', spends[i] / Math.max(...spends))
+      b.style.setProperty('--i', i)
       b.append(document.createElement('i'), day.slice(0, 3))
       b.setAttribute('aria-label', day + ', ' + money(spends[i]))
       b.onclick = () => {
@@ -419,6 +445,19 @@ function makeDemo(id) {
           .forEach((o) => o.setAttribute('aria-pressed', String(o === b)))
         host.querySelector('.spend-label span').textContent = day
         host.querySelector('output').textContent = money(spends[i])
+        if (!host.isConnected || reduced.matches) return
+        // The pressed bar dips and springs back while the amount ticks over.
+        b.querySelector('i').animate(
+          [{ transform: 'scaleY(.86)' }, { transform: 'scaleY(1)' }],
+          { duration: 420, easing: 'cubic-bezier(.3,1.7,.5,1)' },
+        )
+        host.querySelector('output').animate(
+          [
+            { opacity: 0, translate: '0 .2em' },
+            { opacity: 1, translate: '0 0' },
+          ],
+          { duration: 300, easing: ease },
+        )
       }
       host.querySelector('.chart').append(b)
     })
@@ -679,13 +718,13 @@ const directory = [
   },
   ...entries.map((entry, i) => ({
     name: entry.querySelector('strong').textContent,
-    kind: entry.href ? 'GitHub' : entry.dataset.type,
+    kind: entry.dataset.platform || (entry.href ? 'GitHub' : entry.dataset.type),
     keywords:
       entry.querySelector('strong + span').textContent +
       ' ' +
       entry.dataset.type +
       ' ' +
-      (cases[i]?.getAttribute('aria-label') || ''),
+      (entry.href ? entry.pathname : cases[i].getAttribute('aria-label') || ''),
     artwork: entry.querySelector('.work-thumb'),
     href: entry.href,
     action: () => entry.click(),
@@ -851,7 +890,7 @@ $('#copy-brief').onclick = async () => {
   }
 }
 
-// Shareable detail URLs only resolve to the site's public work, services and notes.
+// Keep old fragment links working. New shares use the static HTML pages.
 const detailRoutes = new Map()
 for (const [section, items] of [
   ['karya', cases],
@@ -862,9 +901,7 @@ for (const [section, items] of [
     detailRoutes.set('#' + section + '/' + dataset.open, dataset.open)
 }
 $('.permalink button').onclick = async () => {
-  const [hash] = [...detailRoutes].find(([, id]) => id === reader.dataset.page)
-  const target = new URL(location.href)
-  target.hash = hash
+  const target = new URL($('a[data-open="' + reader.dataset.page + '"]').href)
   const feedback = $('.permalink [role=status]')
   try {
     await navigator.clipboard.writeText(target.href)
@@ -879,6 +916,11 @@ $('.permalink button').onclick = async () => {
 }
 let openedFrom = ''
 function readLocation() {
+  const demo = options.find((item) => location.hash === '#demo/' + item.dataset.project)
+  if (demo) {
+    selectDemo(demo)
+    $('#demo').scrollIntoView({ behavior: 'instant' })
+  }
   const key = detailRoutes.get(location.hash)
   openedFrom = key ? location.hash : ''
   if (!key) {
@@ -899,3 +941,408 @@ reader.addEventListener('close', () => {
 })
 window.addEventListener('hashchange', readLocation)
 readLocation()
+
+// Interactive motion. Springs chase the pointer and write plain numbers into
+// custom properties; the stylesheet decides what each number moves.
+const jobs = new Set()
+let pending = 0,
+  before = 0
+function turn(now) {
+  const dt = Math.max(0.001, Math.min(0.05, (now - before) / 1000))
+  before = now
+  for (const job of jobs) if (!job(dt)) jobs.delete(job)
+  pending = jobs.size ? requestAnimationFrame(turn) : 0
+}
+function run(job) {
+  jobs.add(job)
+  if (pending) return
+  before = performance.now()
+  pending = requestAnimationFrame(turn)
+}
+const clamp = (value, limit = 1) => Math.max(-limit, Math.min(limit, value))
+const glide = (rate, dt) => 1 - Math.exp(-rate * dt)
+
+// Ease a few numbers toward their targets and publish them on an element.
+function follow(element, names) {
+  const value = names.map(() => 0)
+  const goal = names.map(() => 0)
+  function chase(dt) {
+    let unsettled = false
+    names.forEach((name, i) => {
+      value[i] += (goal[i] - value[i]) * glide(8, dt)
+      if (Math.abs(goal[i] - value[i]) < 0.002) value[i] = goal[i]
+      else unsettled = true
+      if (value[i]) element.style.setProperty(name, value[i].toFixed(3))
+      else element.style.removeProperty(name)
+    })
+    return unsettled
+  }
+  return (...next) => {
+    next.forEach((n, i) => (goal[i] = n))
+    run(chase)
+  }
+}
+// Where the pointer sits inside a box: -1 at its left or top edge, 1 opposite.
+function track(stage, names, target = stage) {
+  const move = follow(target, names)
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || reduced.matches) return
+    const box = stage.getBoundingClientRect()
+    move(
+      clamp(((e.clientX - box.left) / box.width) * 2 - 1),
+      clamp(((e.clientY - box.top) / box.height) * 2 - 1),
+    )
+  })
+  stage.addEventListener('pointerleave', () => move(0, 0))
+}
+track($('.hero'), ['--px', '--py'])
+track($('.footer-body'), ['--px', '--py'])
+track($('.letter-study'), ['--sx', '--sy'], $('.mark-stage'))
+for (const card of all('.skill')) track(card, ['--sx', '--sy'])
+
+// Keys are loose objects. Pick one up and it follows the hand on a short
+// elastic; let go, or throw it, and a spring carries it home.
+const tether = 340
+function loosen(key) {
+  let x = 0,
+    y = 0,
+    vx = 0,
+    vy = 0,
+    lean = 0,
+    grip = null,
+    carried = false
+  function swing(dt) {
+    if (grip) {
+      vx += (clamp((grip.x - x) / dt, 2500) - vx) * 0.4
+      vy += (clamp((grip.y - y) / dt, 2500) - vy) * 0.4
+      x = grip.x
+      y = grip.y
+    } else {
+      vx += (-210 * x - 15 * vx) * dt
+      vy += (-210 * y - 15 * vy) * dt
+      x += vx * dt
+      y += vy * dt
+    }
+    lean += (clamp(vx * 0.014, 16) - lean) * glide(10, dt)
+    const home = !grip && Math.hypot(x, y) < 0.1 && Math.hypot(vx, vy) < 4
+    if (home) x = y = vx = vy = lean = 0
+    key.classList.toggle('adrift', !home)
+    for (const [name, value] of [
+      ['--dx', x.toFixed(1) + 'px'],
+      ['--dy', y.toFixed(1) + 'px'],
+      ['--lean', lean.toFixed(2) + 'deg'],
+    ])
+      if (home) key.style.removeProperty(name)
+      else key.style.setProperty(name, value)
+    return !home
+  }
+  // The pull eases off with distance, so a key never quite leaves its tether.
+  function stretch(dx, dy) {
+    const give = tether / (tether + Math.hypot(dx, dy))
+    return [dx * give, dy * give]
+  }
+  key.addEventListener('pointerdown', (e) => {
+    if (e.button || reduced.matches) return
+    key.classList.add('held')
+    carried = false
+    if (e.pointerType === 'touch') return
+    key.setPointerCapture(e.pointerId)
+    // Catching a key in flight continues from where it is.
+    const taut = tether / (tether - Math.min(Math.hypot(x, y), tether - 1))
+    grip = {
+      id: e.pointerId,
+      x,
+      y,
+      fromX: x * taut - e.clientX,
+      fromY: y * taut - e.clientY,
+    }
+    run(swing)
+  })
+  key.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== grip?.id) return
+    const dx = grip.fromX + e.clientX
+    const dy = grip.fromY + e.clientY
+    carried ||= Math.hypot(dx, dy) > 6
+    ;[grip.x, grip.y] = stretch(dx, dy)
+  })
+  function drop(e) {
+    key.classList.remove('held')
+    if (e.pointerId === grip?.id) grip = null
+    // No click follows a cancelled press, so nothing is left to swallow.
+    if (e.type === 'pointercancel') carried = false
+  }
+  key.addEventListener('pointerup', drop)
+  key.addEventListener('pointercancel', drop)
+  key.addEventListener('lostpointercapture', drop)
+  // Putting a key down after carrying it is not a click on its link.
+  key.addEventListener('click', (e) => {
+    if (carried) e.preventDefault()
+    carried = false
+  })
+  key.addEventListener('dragstart', (e) => {
+    if (!reduced.matches) e.preventDefault()
+  })
+  key.classList.add('loose')
+}
+for (const key of all('.key, .enter-key')) loosen(key)
+
+// The footer keys also answer the real keyboard while they are on screen.
+const command = $('footer .key')
+const mirrored = new Map([
+  ['Meta', command],
+  ['Control', command],
+  ['Enter', $('.enter-key')],
+])
+document.addEventListener('keydown', (e) => {
+  const key = mirrored.get(e.key)
+  if (!key || e.repeat || reduced.matches || $('dialog[open]')) return
+  const box = key.getBoundingClientRect()
+  if (box.bottom > 0 && box.top < innerHeight) key.classList.add('held')
+})
+function letGo() {
+  for (const key of mirrored.values()) key.classList.remove('held')
+}
+document.addEventListener('keyup', letGo)
+window.addEventListener('blur', letGo)
+
+// Halftone lens. Every dotted texture is a pseudo-element, so a canvas with the
+// same box, turn and mask sits on top of it and paints only the dots near the
+// pointer or inside a ripple. At rest the canvas is empty and the texture is
+// exactly the one in the stylesheet.
+const lenses = []
+function halftone(host, pseudo) {
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  const pointer = { x: 0, y: 0 }
+  const spot = { x: 0, y: 0 }
+  let layers = [],
+    ripples = [],
+    width = 0,
+    height = 0,
+    density = 1,
+    upright,
+    wanted = 0,
+    strength = 0
+  function measure() {
+    const look = getComputedStyle(host, pseudo)
+    width = parseFloat(look.width)
+    height = parseFloat(look.height)
+    for (const side of ['left', 'top', 'width', 'height'])
+      canvas.style[side] = look[side]
+    canvas.style.transform = look.transform
+    canvas.style.zIndex = look.zIndex
+    for (const part of ['Image', 'Size', 'Position', 'Repeat', 'Composite'])
+      canvas.style['mask' + part] = look['mask' + part]
+    canvas.style.opacity = Math.min(1, look.opacity * 1.7)
+    upright = new DOMMatrix(look.transform)
+    upright.e = upright.f = 0
+    upright.invertSelf()
+    density = Math.min(2, devicePixelRatio, Math.sqrt(3e6 / (width * height)))
+    // Read the dots back from the gradients that draw them.
+    const sizes = look.backgroundSize.split(', ')
+    const starts = look.backgroundPosition.split(', ')
+    layers = [
+      ...look.backgroundImage.matchAll(
+        /radial-gradient\(rgba?\(([^)]+)\) ([\d.]+)(%|px)/g,
+      ),
+    ].map(([, channels, stop, unit], i) => {
+      const pitch = parseFloat(sizes[i] || sizes[0])
+      const [x, y] = (starts[i] || starts[0])
+        .split(' ')
+        .map((at, axis) =>
+          at.endsWith('%')
+            ? (((axis ? height : width) - pitch) * parseFloat(at)) / 100
+            : parseFloat(at),
+        )
+      return {
+        // A faint dot brightens as it swells, so its own alpha is dropped.
+        color: 'rgb(' + channels.split(',').slice(0, 3) + ')',
+        pitch,
+        x: x + pitch / 2,
+        y: y + pitch / 2,
+        radius: unit === '%' ? (stop / 100) * pitch * Math.SQRT1_2 : +stop,
+      }
+    })
+  }
+  measure()
+  if (!layers.length || !(width * height)) return
+  canvas.className = 'dots'
+  canvas.width = canvas.height = 0
+  host.append(canvas)
+  new ResizeObserver(measure).observe(host)
+
+  function toLocal(x, y) {
+    const box = canvas.getBoundingClientRect()
+    const point = upright.transformPoint({
+      x: x - box.left - box.width / 2,
+      y: y - box.top - box.height / 2,
+    })
+    return { x: point.x + width / 2, y: point.y + height / 2 }
+  }
+  const firstFrom = (origin, pitch, edge) =>
+    origin + Math.ceil((edge - origin) / pitch) * pitch
+  function paint(dt) {
+    strength += (wanted - strength) * glide(10, dt)
+    spot.x += (pointer.x - spot.x) * glide(18, dt)
+    spot.y += (pointer.y - spot.y) * glide(18, dt)
+    for (const ripple of ripples) ripple.age += dt
+    ripples = ripples.filter((ripple) => ripple.age < 1.3)
+    const span = Math.round(width * density)
+    if (canvas.width !== span) {
+      canvas.width = span
+      canvas.height = Math.round(height * density)
+    }
+    ctx.setTransform(density, 0, 0, density, 0, 0)
+    ctx.clearRect(0, 0, width, height)
+    const centre = strength > 0.01 ? toLocal(spot.x, spot.y) : null
+    for (const { color, pitch, x, y, radius } of layers) {
+      if (!centre && !ripples.length) break
+      const reach = pitch * 13
+      const wide = ripples.length > 0
+      const left = wide ? -pitch : Math.max(-pitch, centre.x - reach)
+      const right = wide ? width + pitch : Math.min(width, centre.x + reach)
+      const top = wide ? -pitch : Math.max(-pitch, centre.y - reach)
+      const bottom = wide ? height + pitch : Math.min(height, centre.y + reach)
+      // Four shades are enough to fade a dot in without a fill per dot.
+      const shades = [0, 1, 2, 3].map(() => new Path2D())
+      for (let cy = firstFrom(y, pitch, top); cy <= bottom; cy += pitch)
+        for (let cx = firstFrom(x, pitch, left); cx <= right; cx += pitch) {
+          let lift = 0
+          if (centre) {
+            const away = Math.hypot(cx - centre.x, cy - centre.y) / reach
+            if (away < 1) lift = strength * (1 - away * away) ** 2
+          }
+          for (const ripple of ripples) {
+            const band =
+              (Math.hypot(cx - ripple.x, cy - ripple.y) - ripple.age * 440) /
+              (pitch * 7)
+            if (band > -1 && band < 1)
+              lift += (1 - band * band) ** 2 * (1 - ripple.age / 1.3)
+          }
+          if (lift < 0.04) continue
+          const size = radius * (1 + Math.min(lift, 1.15))
+          const shade = shades[Math.min(3, Math.floor(lift * 8))]
+          shade.moveTo(cx + size, cy)
+          shade.arc(cx, cy, size, 0, 7)
+        }
+      ctx.fillStyle = color
+      shades.forEach((shade, i) => {
+        ctx.globalAlpha = (i + 1) / 4
+        ctx.fill(shade)
+      })
+    }
+    const busy =
+      Math.abs(wanted - strength) > 0.01 ||
+      Math.hypot(pointer.x - spot.x, pointer.y - spot.y) > 0.5 ||
+      ripples.length > 0
+    // A lens that has faded out hands its pixels back.
+    if (!busy && !wanted) canvas.width = canvas.height = 0
+    return busy
+  }
+  return {
+    aim(x, y) {
+      pointer.x = x
+      pointer.y = y
+      // A lens that had faded out reappears under the pointer, not from afar.
+      if (strength < 0.01) Object.assign(spot, pointer)
+      wanted = 1
+      run(paint)
+    },
+    rest() {
+      wanted = 0
+      run(paint)
+    },
+    ripple(x, y) {
+      ripples.push({ ...toLocal(x, y), age: 0 })
+      run(paint)
+    },
+    wake() {
+      if (wanted) run(paint)
+    },
+  }
+}
+// The pointer swells the dots under it; a press sends a ring through them.
+// A texture gets its canvases the first time it is used, so a page nobody
+// has touched yet carries none.
+function texture(stage, hosts = [stage]) {
+  let set
+  function ready() {
+    if (set) return set
+    set = hosts
+      .flatMap((host) => [
+        halftone(host, '::before'),
+        halftone(host, '::after'),
+      ])
+      .filter(Boolean)
+    lenses.push(...set)
+    return set
+  }
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || reduced.matches) return
+    for (const lens of ready()) lens.aim(e.clientX, e.clientY)
+  })
+  stage.addEventListener('pointerleave', () => {
+    for (const lens of set || []) lens.rest()
+  })
+  stage.addEventListener('pointerdown', (e) => {
+    if (reduced.matches) return
+    for (const lens of ready()) lens.ripple(e.clientX, e.clientY)
+  })
+}
+if (!reduced.matches) {
+  texture($('.hero'), [$('.hero .artwork')])
+  texture($('.footer-body'), [$('.footer-body .artwork')])
+  texture($('.studio'), [$('.studio'), $('.mark-stage')])
+  for (const card of all('.skill'))
+    texture(card, [card.querySelector('.picture')])
+  for (const cover of all('.finance, .shortcuts')) texture(cover)
+  // The page can move under a still pointer.
+  window.addEventListener(
+    'scroll',
+    () => {
+      for (const lens of lenses) lens.wake()
+    },
+    { passive: true },
+  )
+}
+
+// Pen strokes redraw when the word they mark is pointed at.
+for (const stroke of all('.circled img, .underline'))
+  stroke.parentElement.addEventListener('pointerenter', () => {
+    if (reduced.matches) return
+    stroke.animate(
+      [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }],
+      { duration: 550, easing: ease },
+    )
+  })
+
+// Words, covers and keys that start below the fold wait there, then arrive
+// once. Anything already on screen when the page opens is left alone.
+if ('IntersectionObserver' in window && !reduced.matches) {
+  const shares = new Map()
+  const arrivals = new IntersectionObserver(
+    (entries) => {
+      for (const { target, intersectionRatio } of entries) {
+        if (intersectionRatio < shares.get(target) - 0.05) continue
+        target.classList.add('in-view')
+        arrivals.unobserve(target)
+      }
+    },
+    { threshold: [0.25, 0.45, 0.6] },
+  )
+  for (const [selector, share] of [
+    ['main h2, .pitch h2', 0.6],
+    ['.letters, .prompt, .footer-body', 0.6],
+    ['#tryout, .mark-stage', 0.45],
+    ['.notes', 0.25],
+  ])
+    for (const element of all(selector)) {
+      const box = element.getBoundingClientRect()
+      if (box.height && box.top < innerHeight) continue
+      element.classList.add('reveal')
+      shares.set(element, share)
+      arrivals.observe(element)
+    }
+  for (const group of all('.notes, .letters'))
+    [...group.children].forEach((child, i) => child.style.setProperty('--i', i))
+}
